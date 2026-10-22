@@ -1,0 +1,267 @@
+<style>
+    body { color:#263548; font-family:helvetica, sans-serif; font-size:9px; }
+    .header { background-color:#0f2747; color:#fff; padding:16px; border-top:5px solid #176fd0; }
+    .brand { color:#69b4ff; font-size:8px; font-weight:bold; letter-spacing:1px; }
+    .header h1 { color:#fff; font-size:20px; margin:4px 0; }
+    .header p { color:#d8e5f3; font-size:8px; margin:2px 0; }
+    .summary { margin:12px 0; padding:12px; background-color:#eef5fd; border:1px solid #cfe1f5; }
+    .score { color:#176fd0; font-size:18px; font-weight:bold; }
+    table { border-collapse:collapse; width:100%; }
+
+    table td,
+    table th {
+        border-bottom:1px solid #e3e9f0;
+        padding:6px;
+    }
+
+    table tr:nth-of-type(odd) {
+        background-color:#f8fafc;
+    }
+    table th { background-color:#0f2747; color:#fff; font-weight:bold; }
+    .section-label { color:#0f2747; font-weight:bold; width:24%; }
+    .footer { color:#7a8798; font-size:8px; margin-top:12px; text-align:right; }
+</style>
+
+<div class="header">
+    <div class="brand">RASCHGROUP · PWRSTACK / RSO</div>
+    <h1>Website-Detailanalyse</h1>
+    <p>{{site_url}} · Erstellt am {{generated_at}} Uhr</p>
+</div>
+
+<div class="summary"><span class="score">{{premium_score}} / 100</span><br><strong>Status: {{health}}</strong><br>{{critical_count}} kritisch · {{warning_count}} optimieren · {{good_count}} bestanden</div>
+
+<table>
+    <thead>
+        <tr>
+            <th width="24%">Prüfbereich</th>
+            <th width="76%">Ergebnis</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td class="section-label">WordPress-ID</td>
+            <td>{{post_id}}</td>
+        </tr>
+        <tr>
+            <td class="section-label">Seitentitel</td>
+            <td>{{post_title}}</td>
+        </tr>
+        <tr>
+            <td class="section-label">Qualitätsbewertung</td>
+            <td><strong>{{premium_score}} / 100</strong> · {{health}} · {{critical_count}} critical · {{warning_count}} optimize · {{good_count}} passed</td>
+        </tr>
+        <tr>
+            <td class="section-label">Zentrale Qualitätskriterien</td>
+            <td>
+                <table>
+                    <tr><th>Category</th><th>Criterion</th><th>Status</th><th>Value</th><th>Recommendation</th></tr>
+                    {{#criteria}}
+                    <tr><td>{{category}}</td><td>{{title}}</td><td>{{status}}</td><td>{{value}}</td><td>{{recommendation}}</td></tr>
+                    {{/criteria}}
+                </table>
+            </td>
+        </tr>
+
+        <tr>
+            <td>HasDescription</td>
+            <td>{{has_description}}</td>
+        </tr>
+        <tr>
+            <td>HasKeywords</td>
+            <td>{{has_keywords}}</td>
+        </tr>
+        <tr>
+            <td>Keywords</td>
+            {{#is_keywords_array}}
+            <td>{{#keywords}}<span>{{value}}</span><br />
+                <hr>{{/keywords}}
+            </td>
+            {{/is_keywords_array}}
+            {{^is_keywords_array}}
+            <td>{{keywords.value}}</td>
+            {{/is_keywords_array}}
+
+        </tr>
+         <tr>
+            <td>Descriptions</td>
+            {{#is_descriptions_array}}
+            <td>{{#descriptions}}<span>{{value}}</span><br />
+                <hr>{{/descriptions}}
+            </td>
+            {{/is_descriptions_array}}
+            {{^is_descriptions_array}}
+            <td>{{descriptions.value}}</td>
+            {{/is_descriptions_array}}
+
+        </tr>
+
+        <tr>
+            <td>KeywordsUsageInContent</td>
+            <td>{{#keywords_usage_in_content}}<span><strong>Keyword:</strong> {{keyword}} | <strong>Usage:</strong>
+                    {{#is_used}} true {{/is_used}} {{^is_used}} false {{/is_used}}</span><br>
+                <hr>{{/keywords_usage_in_content}}{{^keywords_usage_in_content}}No Usage{{/keywords_usage_in_content}}
+            </td>
+        </tr>
+
+        <tr>
+            <td>ContentLength</td>
+            <td>{{content_length}}</td>
+        </tr>
+        <tr>
+            <td>ContentWordsCount</td>
+            <td>{{content_words_count}}</td>
+        </tr>
+        <tr>
+            <td>TotalFetchTime</td>
+            <td>{{CURLINFO_TOTAL_TIME}}</td>
+        </tr>
+        <tr>
+            <td>FirstByteTime</td>
+            <td>{{CURLINFO_STARTTRANSFER_TIME}}</td>
+        </tr>
+
+        <tr>
+            <td>RedirectCount</td>
+            <td>{{CURLINFO_REDIRECT_COUNT}}</td>
+        </tr>
+
+        <tr>
+            <td>Permalink</td>
+            <td>{{post_permalink}}</td>
+        </tr>
+
+        <tr>
+            <td>Image</td>
+            <td>
+                <table>
+                    <tr>
+                        <th>Src</th>
+                        <th>Title</th>
+                        <th>Size</th>
+                        <th>Type</th>
+                    </tr>
+                    {{#images}}
+                    <tr>
+                        <td>{{src}}</td>
+                        <td>{{title}}</td>
+                        <td>{{size}}</td>
+                        <td>{{type}}</td>
+                    </tr>
+                    {{/images}}
+                </table>
+            </td>
+
+        </tr>
+
+        <tr>
+            <td>Anchor</td>
+            <td>
+                <table>
+
+                    <tr>
+                        <th>
+                            Href
+                        </th>
+                        <th>
+                            Frequent
+                        </th>
+                        <th>
+                            HttpStatus
+                        </th>
+                        <th>
+                            HttpError
+                        </th>
+                    </tr>
+
+                    {{#anchors}}
+                    <tr>
+                        <td>{{href}}</td>
+                        <td>{{frequent}}</td>
+                        <td>{{curlData.http_status}}</td>
+                        <td>{{curlData.curl_error}}</td>
+
+                    </tr>
+                    {{/anchors}}
+
+                </table>
+            </td>
+
+        </tr>
+
+        <tr>
+            <td>Meta</td>
+            <td>{{#metas}}<span><strong>Name:</strong> {{name}} | <strong>Content:</strong> {{content}} |
+                    <strong>Property:</strong> {{property}}</span><br>
+                <hr>{{/metas}}
+            </td>
+        </tr>
+
+        <tr>
+            <td>H1</td>
+            <td>{{#h1}}<span>{{.}}</span><br />
+                <hr>{{/h1}}
+            </td>
+        </tr>
+
+        <tr>
+            <td>H2</td>
+            <td>{{#h2}}<span>{{.}}</span><br />
+                <hr>{{/h2}}
+            </td>
+        </tr>
+
+        <tr>
+            <td>H3</td>
+            <td>{{#h3}}<span>{{.}}</span><br />
+                <hr>{{/h3}}
+            </td>
+        </tr>
+        <tr>
+            <td>H4</td>
+            <td>{{#h4}}<span>{{.}}</span><br />
+                <hr>{{/h4}}
+            </td>
+        </tr>
+        <tr>
+            <td>H5</td>
+            <td>{{#h5}}<span>{{.}}</span><br />
+                <hr>{{/h5}}
+            </td>
+        </tr>
+        <tr>
+            <td>H6</td>
+            <td>{{#h6}}<span>{{.}}</span><br />
+                <hr>{{/h6}}
+            </td>
+        </tr>
+        <tr>
+            <td>Link</td>
+            <td>{{#links}}<span><strong>Href:</strong> {{href}} | <strong>Rel:</strong> {{rel}} |
+                    <strong>HrefLang:</strong> {{hreflang}}</span><br>
+                <hr>{{/links}}
+            </td>
+        </tr>
+
+        <tr>
+            <td>Video</td>
+            <td>{{#videos}}<span><strong>Poster:</strong> {{poster}} | <strong>Description:</strong> {{description}} |
+                    <strong>Title:</strong> {{title}}{{#videoSrc}}<span><strong>Src:</strong> {{src}} |
+                        <strong>Type:</strong> {{type}}</span><br />{{/videoSrc}}</span><br>
+                <hr>{{/videos}}
+            </td>
+        </tr>
+
+        <tr>
+            <td>Script</td>
+            <td>{{#scripts}}<span><strong>Async:</strong> {{async}} | <strong>Crossorigin:</strong> {{crossorigin}} |
+                    <strong>Defer:</strong> {{defer}} | <strong>Integrity:</strong> {{integrity}} |
+                    <strong>Nomodule:</strong> {{nomodule}} | <strong>Referrerpolicy:</strong> {{referrerpolicy}} |
+                    <strong>Src:</strong> {{src}} | <strong>Type:</strong> {{type}} | <strong>Content:</strong>
+                    {{content}} </span><br>
+                    <a href="{{details_page}}" >More details</a>
+                <hr>{{/scripts}}
+            </td>
+        </tr>
+    </tbody>
+</table>
+<div class="footer">Raschgroup · Digitale Lösungen mit Substanz · Automatisierte technische Ersteinschätzung</div>

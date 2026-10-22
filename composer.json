@@ -1,0 +1,11 @@
+{
+    "name": "raschgroup/wp-plugin-rso",
+    "description": "WordPress integration for the licensed RSO analysis service.",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "tecnickcom/tcpdf": "^7.0",
+        "mustache/mustache": "^3.2",
+        "google/auth": "^1.53"
+    }
+}
