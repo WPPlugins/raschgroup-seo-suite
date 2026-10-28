@@ -53,6 +53,11 @@ const seconds = (value) => value === null || value === undefined || value === ''
   ? '—'
   : `${Number(value).toFixed(2)} s`;
 
+const plainText = (value) => {
+  const parsed = new DOMParser().parseFromString(String(value ?? ''), 'text/html');
+  return (parsed.body.textContent || '').trim();
+};
+
 const severityClass = (severity) => {
   if (severity === 'warning') {
     return 'rsosesu-premium-severity-warning';
@@ -109,7 +114,11 @@ export default function PremiumAnalysis() {
         if (!active) {
           return;
         }
-        const availablePosts = Array.isArray(data) ? data : [];
+        const availablePosts = (Array.isArray(data) ? data : []).map((post) => ({
+          ...post,
+          title: plainText(post?.title),
+          type: plainText(post?.type),
+        }));
         setPosts(availablePosts);
         setSelectedPostId(availablePosts.length ? String(availablePosts[0].post_id) : '');
         setError(availablePosts.length ? '' : 'No published content is available for analysis.');

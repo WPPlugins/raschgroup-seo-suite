@@ -10,6 +10,11 @@ use WP_REST_Request;
 class Api
 {
 
+    /** Return display text without carrying encoded HTML entities into JSON. */
+    private static function displayText($value): string
+    {
+        return trim(wp_strip_all_tags(wp_specialchars_decode((string)$value, ENT_QUOTES)));
+    }
 
     public function permission_callback(WP_REST_Request $request)
     {
@@ -255,7 +260,7 @@ class Api
             return array(
                 'post_id' => (int)$post->ID,
                 'post_ref' => (string)$post->ID,
-                'title' => get_the_title($post),
+                'title' => self::displayText(get_the_title($post)),
                 'type' => (string)get_post_type($post),
                 'modified' => (string)get_post_modified_time(DATE_ATOM, true, $post),
                 'permalink' => get_permalink($post),
@@ -274,7 +279,7 @@ class Api
             array_unshift($posts, array(
                 'post_id' => null,
                 'post_ref' => RemoteAnalysisAdapter::HOMEPAGE_REF,
-                'title' => get_bloginfo('name') ?: __('Homepage', 'raschgroup-seo-suite'),
+                'title' => self::displayText(get_bloginfo('name') ?: __('Homepage', 'raschgroup-seo-suite')),
                 'type' => 'homepage',
                 'modified' => '',
                 'permalink' => home_url('/'),
@@ -290,7 +295,7 @@ class Api
                 $posts[] = array(
                     'post_id' => null,
                     'post_ref' => $ref,
-                    'title' => $term->name,
+                    'title' => self::displayText($term->name),
                     'type' => $term->taxonomy,
                     'modified' => '',
                     'permalink' => get_term_link($term),
@@ -308,7 +313,7 @@ class Api
             $posts[] = array(
                 'post_id' => null,
                 'post_ref' => $ref,
-                'title' => $postType->labels->name,
+                'title' => self::displayText($postType->labels->name),
                 'type' => 'archive',
                 'modified' => '',
                 'permalink' => get_post_type_archive_link($postType->name),
@@ -616,7 +621,7 @@ class Api
                     $headingCounts[$headingLevel] = is_array($headingValues) ? count($headingValues) : 0;
                 }
                 $data[] = array(
-                    'title' => $post['post_title']['value'],
+                    'title' => self::displayText($post['post_title']['value']),
                     'type' => str_starts_with((string)($post['post_ref'] ?? ''), RemoteAnalysisAdapter::TERM_REF_PREFIX)
                         ? explode(':', (string)$post['post_ref'])[1]
                         : (str_starts_with((string)($post['post_ref'] ?? ''), RemoteAnalysisAdapter::CATEGORY_REF_PREFIX)

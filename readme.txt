@@ -3,7 +3,7 @@ Tags: seo, sitemap, schema, robots, crawler
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -105,6 +105,10 @@ Human-readable source and build definitions are included with the plugin. The sh
 
 == Changelog ==
 
+= 1.0.1 =
+
+* Fixed encoded HTML entities in crawler and analysis content titles.
+
 = 1.0.0 =
 
 * Initial public release preparation.
@@ -112,6 +116,10 @@ Human-readable source and build definitions are included with the plugin. The sh
 * Optional data-only connection to the RSO Analysis API.
 
 == Upgrade Notice ==
+
+= 1.0.1 =
+
+Corrects the display of ampersands and other HTML entities in analysis titles.
 
 = 1.0.0 =
 

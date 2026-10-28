@@ -16,9 +16,8 @@
   }
 
   function stripHtml(value) {
-    var element = document.createElement("div");
-    element.innerHTML = String(value == null ? "" : value);
-    return (element.textContent || "").trim();
+    var parsed = new DOMParser().parseFromString(String(value == null ? "" : value), "text/html");
+    return (parsed.body.textContent || "").trim();
   }
 
   function valueOf(value, fallback) {
@@ -457,7 +456,12 @@
   }
 
   function tableView(rows) {
-    state.rows = Array.isArray(rows) ? rows : [];
+    state.rows = (Array.isArray(rows) ? rows : []).map(function (row) {
+      return Object.assign({}, row, {
+        title: stripHtml(row && row.title || ""),
+        type: stripHtml(row && row.type || "content")
+      });
+    });
     var types = state.rows.map(function (row) { return row.type || "content"; }).filter(function (value, index, all) { return all.indexOf(value) === index; }).sort();
     var average = state.rows.filter(function (row) { return row.score !== null && row.score !== "" && Number.isFinite(Number(row.score)); });
     average = average.length ? Math.round(average.reduce(function (sum, row) { return sum + Number(row.score); }, 0) / average.length) : 0;
@@ -569,7 +573,12 @@
   }
 
   function premiumPicker(posts) {
-    posts = Array.isArray(posts) ? posts : [];
+    posts = (Array.isArray(posts) ? posts : []).map(function (post) {
+      return Object.assign({}, post, {
+        title: stripHtml(post && post.title || ""),
+        type: stripHtml(post && post.type || "")
+      });
+    });
     root.innerHTML = '<div class="rsosesu-modern-shell"><header class="rsosesu-list-header rsosesu-list-header--premium"><div><span class="rsosesu-eyebrow"><i></i> RSO Premium Intelligence</span><h1>Premium SEO Analysis</h1><p>Run an in-depth analysis of individual content for relevance, structure, technical SEO, media, and performance.</p></div><div class="rsosesu-premium-mark"><span class="dashicons dashicons-chart-area"></span></div></header>' +
       '<section class="rsosesu-analyse-launcher"><div><span class="rsosesu-section-kicker">New analysis</span><h2>Which content would you like to improve?</h2><p>Select a published page. A fresh analysis turns the findings into clear priorities.</p></div><div class="rsosesu-launcher-form"><label for="rsosesu-premium-post">Select content</label><select id="rsosesu-premium-post"><option value="">Please select …</option>' + posts.map(function (post) { return '<option value="' + escapeHtml(String(post.post_ref || post.post_id)) + '">' + escapeHtml(post.title || "Untitled") + ' · ' + escapeHtml(post.type) + '</option>'; }).join("") + '</select><button class="rsosesu-modern-button rsosesu-modern-button--primary" type="button" disabled>Start analysis <span>→</span></button></div></section>' +
       '<section class="rsosesu-premium-benefits"><article><span class="dashicons dashicons-search"></span><h3>Snippet & Relevance</h3><p>Title, description, keywords, and content depth working together.</p></article><article><span class="dashicons dashicons-editor-ol"></span><h3>Structure & Media</h3><p>Heading hierarchy, image ALT coverage, and internal link signals.</p></article><article><span class="dashicons dashicons-performance"></span><h3>Technical & Performance</h3><p>Canonical URLs, indexability, schema, link errors, and response times.</p></article><article><span class="dashicons dashicons-flag"></span><h3>Clear priorities</h3><p>Critical items first, followed by opportunities with the greatest impact.</p></article></section></div>';
