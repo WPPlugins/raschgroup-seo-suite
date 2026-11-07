@@ -14,9 +14,11 @@ export default function Modal(props) {
                 {header}
             </div>
    
-            <span className="modal-close-btn" > <InfoIcon icon={faClose} onClick={() => {
+            <div className="rsosesu-modal-actions">
+            <span className="modal-close-btn" > <InfoIcon icon={faClose} title="Close dialog" ariaLabel="Close dialog" onClick={() => {
                 onClose()
             }} /></span>
+            </div>
 
         </div>
 

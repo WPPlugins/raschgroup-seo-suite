@@ -59,6 +59,7 @@ export default function Indexing(props) {
     let canManageOptions = variableValue(capability.manage_options)
 
     let rsosesu_google_indexing_json = variableValue(option.rsosesu_google_indexing_json)
+    let rsosesu_google_indexing_configured = variableBoolean(variableValue(option.rsosesu_google_indexing_configured))
 
     let rsoRest = useSelector((state) => state.metaData.rsoRest)
     let token = useSelector((state) => state.metaData.token)
@@ -113,9 +114,10 @@ export default function Indexing(props) {
 
             <div className="card shadow p-3  bg-white rounded">
                 <div className="card-body">
-                    <h5 className="card-title">Google Indexing</h5>
-                    <p className="card-text">Use Google Indexing to notify Google when a post is updated or deleted.</p>
+                    <h5 className="card-title">Google services</h5>
+                    <p className="card-text">Use one encrypted service-account connection for Google Indexing and Search Console reporting.</p>
                     <p>How do I enable Google Indexing? <InfoIcon icon={faInfoCircle}
+                        title="Open the Google Indexing setup guide."
 
                         onClick={() => {
 
@@ -166,7 +168,7 @@ export default function Indexing(props) {
                         <Fragment>
                             <div className="google_indexing_chnage_container">
                                 <p className="card-text">
-                                    {!rsosesu_google_indexing_json || rsosesu_google_indexing_json.length == 0 ? 'Add your Google Indexing service-account JSON file.' : 'Your Google Indexing service-account JSON file has been saved.'}
+                                    {rsosesu_google_indexing_configured ? 'Your Google service-account JSON file has been saved.' : 'Add a Google service-account JSON file to connect Google services.'}
                                 </p>
 
                             </div>
@@ -199,19 +201,18 @@ export default function Indexing(props) {
 
                             <div className="google_indexing_saved_container">
 
-                                {reducerState.enableGoogleIndexing &&
+                                <label htmlFor="rsosesu_google_indexing_json">Google service-account JSON</label>
+                                <textarea name="rsosesu_google_indexing_json" placeholder={rsosesu_google_indexing_configured ? 'Leave blank to keep the saved credentials.' : 'Paste the service-account JSON object.'} id="rsosesu_google_indexing_json" rows="5" cols="50"
+                                    defaultValue={rsosesu_google_indexing_json} onInput={(event) => {
+                                        let target = $(event.target)
+                                        let name = target.attr('name')
 
-                                    <textarea name="rsosesu_google_indexing_json" placeholder="Service-account JSON" id="rsosesu_google_indexing_json" rows="5" cols="50"
-                                        defaultValue={rsosesu_google_indexing_json} onInput={(event) => {
-                                            let target = $(event.target)
-                                            let name = target.attr('name')
-                                           
-                                            dispatch(formActions.setInput({
-                                                key: name,
-                                                value: target.val()
-                                            }))
-                                        }} />
-                                }
+                                        dispatch(formActions.setInput({
+                                            key: name,
+                                            value: target.val()
+                                        }))
+                                    }} />
+                                <small>The private key is encrypted before storage. Search Console remains disabled until it is connected from RSO → Search Opportunities.</small>
 
                             </div>
                         </Fragment>

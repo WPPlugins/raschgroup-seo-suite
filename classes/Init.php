@@ -51,6 +51,9 @@ class Init
         new RemoteAnalysisAdapter();
         new ActivationStateCallback();
         License::getInstance();
+        SearchConsole::getInstance();
+        SearchOpportunityOptimization::getInstance();
+        new ImageSeoAudit();
         new ReportDownload();
         MetaBox::sanitizeStoredPublishers();
 
@@ -117,6 +120,21 @@ class Init
             'Raschgroup privacy policy',
             'raschgroup-seo-suite'
         ) . '</a></p>';
+
+        $content .= '<p>' . esc_html__(
+            'If an administrator explicitly enables Search Console synchronization, the plugin sends the configured property, date range, search type and reporting dimensions directly to the Google Search Console API. Google returns query, page, click, impression and average-position data. These reporting rows are stored locally in this WordPress installation for up to 180 days. The connection is disabled by default and can be disconnected from the Search Opportunities page.',
+            'raschgroup-seo-suite'
+        ) . '</p>';
+
+        $content .= '<p>' . esc_html__(
+            'When an administrator explicitly requests a licensed optimization plan from a Search Console result, the plugin sends the visible query portfolio for the selected target page, including imported click, impression, CTR and position metrics, together with the target URL, current page title, RSO metadata and page content to the Raschgroup analysis API. The service returns one consolidated, reviewable page optimization plan. Metadata changes are written only after an administrator selects and applies them.',
+            'raschgroup-seo-suite'
+        ) . '</p>';
+
+        $content .= '<p>' . esc_html__(
+            'When an administrator explicitly requests a licensed website image optimization plan and confirms the transfer, the plugin sends the selected local report rows to the Raschgroup analysis API. These rows can contain page and image URLs, filenames, dimensions, file sizes, formats, loading and responsive-markup status, existing alternative text, captions, nearby page text and technical finding codes. Image files and image pixels are not sent. The service performs rule-based grouping and prioritization without visual image recognition or AI, and returns review-only tasks. No image or page is changed automatically.',
+            'raschgroup-seo-suite'
+        ) . '</p>';
 
         wp_add_privacy_policy_content(__('Raschgroup SEO Suite', 'raschgroup-seo-suite'), wp_kses_post(wpautop($content, false)));
     }

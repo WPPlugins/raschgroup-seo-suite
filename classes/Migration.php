@@ -4,7 +4,7 @@ namespace Raschgroup\SeoSuite;
 
 final class Migration
 {
-    private const VERSION = 1;
+    private const VERSION = 2;
     private const VERSION_OPTION = 'rsosesu_migration_version';
 
     public static function run(): void
@@ -18,6 +18,9 @@ final class Migration
         self::migrateMetadata('term');
         self::migrateLicenseTable();
         self::replaceLegacyCronEvents();
+        if (!SearchConsole::ensureSchema()) {
+            return;
+        }
 
         update_option(self::VERSION_OPTION, self::VERSION, false);
     }

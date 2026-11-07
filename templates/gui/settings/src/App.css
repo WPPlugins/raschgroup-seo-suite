@@ -243,6 +243,16 @@
   transform: translateY(-1px);
 }
 
+.rsosesu-modern-page .rsosesu-settings-action-btn .rsosesu-info-icon {
+  margin-inline: 0;
+  color: currentColor;
+}
+
+.rsosesu-modern-page .rsosesu-settings-action-btn:hover .rsosesu-info-icon,
+.rsosesu-modern-page .rsosesu-settings-action-btn:focus-visible .rsosesu-info-icon {
+  color: currentColor;
+}
+
 .rsosesu-modern-page .actions-container {
   position: sticky;
   z-index: 20;
@@ -1281,3 +1291,114 @@ a.index-links {
     padding: 14px;
   }
 }
+
+
+/* Unified help tooltip used by every plugin interface. */
+.rsosesu-modern-page .card:has(.rsosesu-info-icon) {
+  overflow: visible;
+}
+
+.rsosesu-info-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-inline-start: 3px;
+  color: #176fd0;
+  line-height: 1;
+  vertical-align: middle;
+  cursor: help;
+}
+
+.rsosesu-modern-page .btn .rsosesu-info-icon,
+.rsosesu-pages .btn .rsosesu-info-icon,
+.rsosesu-modern-page .button .rsosesu-info-icon,
+.rsosesu-pages .button .rsosesu-info-icon {
+  color: inherit;
+  cursor: inherit;
+}
+
+.rsosesu-modern-page .btn .rsosesu-info-icon > svg,
+.rsosesu-pages .btn .rsosesu-info-icon > svg,
+.rsosesu-modern-page .button .rsosesu-info-icon > svg,
+.rsosesu-pages .button .rsosesu-info-icon > svg {
+  display: block;
+  width: 1em;
+  height: 1em;
+  color: inherit;
+  fill: currentColor;
+}
+
+.rsosesu-info-icon[role="button"] {
+  border-radius: 50%;
+  outline: none;
+}
+
+.rsosesu-info-icon[role="button"]:focus-visible {
+  box-shadow: 0 0 0 3px rgba(23, 111, 208, .24);
+}
+
+.rsosesu-info-icon > .info-bubble.react {
+  position: absolute;
+  z-index: 10000;
+  left: 50%;
+  bottom: calc(100% + 9px);
+  width: max-content;
+  min-width: 150px;
+  max-width: min(320px, calc(100vw - 32px));
+  height: auto;
+  padding: 9px 11px;
+  transform: translateX(-50%);
+  border: 1px solid #315b79;
+  border-radius: 7px;
+  background: #0d3152 !important;
+  box-shadow: 0 10px 28px rgba(7, 26, 46, .28);
+  color: #fff !important;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.45;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+.rsosesu-info-icon > .info-bubble.react::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  border-right: 1px solid #315b79;
+  border-bottom: 1px solid #315b79;
+  background: #0d3152;
+}
+
+.rsosesu-info-icon--reverse > .info-bubble.react {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+
+.rsosesu-info-icon--reverse > .info-bubble.react::after {
+  right: 8px;
+  left: auto;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+/* Keep modal header actions readable and separated on dark headers. */
+.modal-header { gap: 16px; }
+.modal-header .header-content { flex: 1 1 auto; min-width: 0; }
+.rsosesu-modal-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 6px; margin-left: auto; }
+.rsosesu-modal-actions .copy-icon,
+.rsosesu-modal-actions .modal-close-btn { display: inline-flex; align-items: center; justify-content: center; }
+.rsosesu-modal-actions .rsosesu-info-icon { width: 32px; height: 32px; margin: 0; border-radius: 8px; color: #d7e9f7; cursor: pointer; transition: color .18s ease, background-color .18s ease, box-shadow .18s ease; }
+.rsosesu-modal-actions .copy-icon .rsosesu-info-icon { color: #8fd0ff; cursor: copy; }
+.rsosesu-modal-actions .rsosesu-info-icon:hover,
+.rsosesu-modal-actions .rsosesu-info-icon:focus-visible { color: #fff; background: rgba(255, 255, 255, .14); }
+.rsosesu-modal-actions .modal-close-btn .rsosesu-info-icon:hover,
+.rsosesu-modal-actions .modal-close-btn .rsosesu-info-icon:focus-visible { color: #fff; background: rgba(239, 68, 68, .3); }
+.rsosesu-modal-actions .rsosesu-info-icon > .info-bubble.react { top: calc(100% + 9px); right: 0; bottom: auto; left: auto; transform: none; }
+.rsosesu-modal-actions .rsosesu-info-icon > .info-bubble.react::after { top: -5px; right: 10px; bottom: auto; left: auto; transform: rotate(45deg); border: 0; border-top: 1px solid #315b79; border-left: 1px solid #315b79; }

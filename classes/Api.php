@@ -187,6 +187,24 @@ class Api
             );
             register_rest_route(
                 'rsosesu_rest',
+                '/meta-generation-preview',
+                array(
+                    'methods' => 'POST',
+                    'callback' => array($this, 'previewMetadata'),
+                    'permission_callback' => array($this, 'permission_callback'),
+                )
+            );
+            register_rest_route(
+                'rsosesu_rest',
+                '/meta-generation-apply',
+                array(
+                    'methods' => 'POST',
+                    'callback' => array($this, 'applyMetadataSuggestion'),
+                    'permission_callback' => array($this, 'permission_callback'),
+                )
+            );
+            register_rest_route(
+                'rsosesu_rest',
                 '/support',
                 array(
                     'methods' => 'POST',
@@ -440,6 +458,30 @@ class Api
         $postIds = $request->get_param('post_ids');
         $postIds = is_array($postIds) ? $postIds : array();
         return (new MetaGeneration())->processBatch($batchSize, $excludedIds, $postIds);
+    }
+
+    public function previewMetadata(WP_REST_Request $request)
+    {
+        $postId = absint($request->get_param('post_id'));
+        if (!$postId || !current_user_can('edit_post', $postId)) {
+            return new \WP_Error('forbidden', 'You are not allowed to review metadata for this page.', array('status' => 403));
+        }
+        return (new MetaGeneration())->preview($postId);
+    }
+
+    public function applyMetadataSuggestion(WP_REST_Request $request)
+    {
+        $postId = absint($request->get_param('post_id'));
+        if (!$postId || !current_user_can('edit_post', $postId)) {
+            return new \WP_Error('forbidden', 'You are not allowed to update metadata for this page.', array('status' => 403));
+        }
+        return (new MetaGeneration())->applySuggestion($postId, array(
+            'expected_hash' => sanitize_text_field((string)$request->get_param('expected_hash')),
+            'apply_description' => rest_sanitize_boolean($request->get_param('apply_description')),
+            'apply_keywords' => rest_sanitize_boolean($request->get_param('apply_keywords')),
+            'description' => sanitize_text_field((string)$request->get_param('description')),
+            'keywords' => sanitize_text_field((string)$request->get_param('keywords')),
+        ));
     }
 
     public function doEvent(WP_REST_Request $request)

@@ -1,0 +1,273 @@
+@namespace sm url("http://www.sitemaps.org/schemas/sitemap/0.9");
+@namespace image url("http://www.google.com/schemas/sitemap-image/1.1");
+@namespace video url("http://www.google.com/schemas/sitemap-video/1.1");
+@namespace xhtml url("http://www.w3.org/1999/xhtml");
+
+:root {
+    color: #cbd5e1;
+    background: #071d2c;
+    font: 15px/1.55 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    overflow: visible;
+}
+
+sm|sitemapindex,
+sm|urlset {
+    display: block;
+    box-sizing: border-box;
+    width: min(1180px, calc(100% - 40px));
+    margin: 40px auto;
+    padding: 32px;
+    overflow: visible;
+    border: 1px solid #25465d;
+    border-radius: 18px;
+    background: #0b2638;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, .28);
+    counter-reset: sitemap-row;
+}
+
+sm|sitemapindex::before,
+sm|urlset::before {
+    display: block;
+    margin: -32px -32px 28px;
+    padding: 28px 32px;
+    color: #fff;
+    border-bottom: 1px solid #2d526b;
+    background: linear-gradient(120deg, #0d3552, #155fa1);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(26px, 4vw, 42px);
+    line-height: 1.15;
+    letter-spacing: -.02em;
+}
+
+sm|sitemapindex::before {
+    content: "Raschgroup SEO · Sitemap Index";
+}
+
+sm|urlset::before {
+    content: "Raschgroup SEO · URLs";
+}
+
+xhtml|div.sitemap-summary {
+    display: block;
+    margin: 0 0 18px;
+    padding: 0 16px 18px;
+    color: #c7d8e5;
+    border-bottom: 1px solid #24445a;
+    font-size: 17px;
+}
+
+sm|sitemap,
+sm|url {
+    display: grid;
+    counter-increment: sitemap-row;
+    align-items: center;
+    gap: 10px 18px;
+    padding: 18px 16px;
+    border-bottom: 1px solid #24445a;
+}
+
+sm|sitemap {
+    grid-template-columns: 38px minmax(0, 1fr) 210px;
+}
+
+sm|url {
+    grid-template-columns: minmax(0, 1fr) 110px 80px 210px;
+}
+
+sm|sitemap:last-child,
+sm|url:last-child {
+    border-bottom: 0;
+}
+
+sm|sitemap:hover,
+sm|url:hover {
+    background: #102f43;
+}
+
+sm|sitemap::before {
+    content: counter(sitemap-row);
+    color: #63b3ed;
+    font-weight: 700;
+    text-align: center;
+}
+
+sm|loc {
+    display: block;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: #64b5f6;
+    font-weight: 650;
+}
+
+sm|sitemap > sm|loc,
+sm|url > sm|loc {
+    display: none;
+}
+
+xhtml|a {
+    display: block;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: #64b5f6;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+xhtml|a:hover,
+xhtml|a:focus {
+    color: #a7d8ff;
+    text-decoration: underline;
+}
+
+sm|sitemap > xhtml|a {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+sm|url > xhtml|a {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+sm|lastmod,
+sm|changefreq,
+sm|priority {
+    display: block;
+    color: #a8bfd0;
+    font-size: 13px;
+}
+
+sm|lastmod {
+    text-align: right;
+}
+
+sm|url > sm|loc {
+    grid-column: 1;
+}
+
+sm|url > sm|changefreq {
+    grid-column: 2;
+    text-align: right;
+}
+
+sm|url > sm|priority {
+    grid-column: 3;
+    text-align: right;
+}
+
+sm|url > sm|lastmod {
+    grid-column: 4;
+    grid-row: 1;
+}
+
+sm|changefreq::before,
+sm|priority::before,
+sm|lastmod::before {
+    display: block;
+    margin-bottom: 2px;
+    color: #6f93aa;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+sm|changefreq::before {
+    content: "Frequency";
+}
+
+sm|priority::before {
+    content: "Priority";
+}
+
+sm|lastmod::before {
+    content: "Last modified";
+}
+
+image|image,
+video|video,
+xhtml|link {
+    display: block;
+    grid-column: 1 / -1;
+    padding: 9px 12px;
+    overflow-wrap: anywhere;
+    border-left: 3px solid #f47a23;
+    border-radius: 0 8px 8px 0;
+    background: #0a2131;
+    color: #9fb9cb;
+    font-size: 12px;
+}
+
+image|image::before,
+video|video::before,
+xhtml|link::before {
+    color: #f6a15f;
+    font-weight: 700;
+}
+
+image|image::before {
+    content: "Image · ";
+}
+
+video|video::before {
+    content: "Video · ";
+}
+
+xhtml|link::before {
+    content: "Alternate · ";
+}
+
+image|loc,
+video|thumbnail_loc,
+video|title,
+video|description,
+video|player_loc {
+    display: inline;
+}
+
+@media (max-width: 760px) {
+    sm|sitemapindex,
+    sm|urlset {
+        width: calc(100% - 20px);
+        margin: 10px auto;
+        padding: 18px;
+        border-radius: 12px;
+    }
+
+    sm|sitemapindex::before,
+    sm|urlset::before {
+        margin: -18px -18px 16px;
+        padding: 22px 18px;
+    }
+
+    xhtml|div.sitemap-summary {
+        padding: 0 4px 14px;
+        font-size: 15px;
+    }
+
+    sm|sitemap,
+    sm|url {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        padding: 16px 4px;
+    }
+
+    sm|sitemap::before {
+        display: none;
+    }
+
+    sm|url > sm|loc,
+    sm|url > xhtml|a,
+    sm|url > sm|changefreq,
+    sm|url > sm|priority,
+    sm|url > sm|lastmod {
+        grid-column: 1;
+        grid-row: auto;
+        text-align: left;
+    }
+
+    sm|sitemap > xhtml|a {
+        grid-column: 1;
+        grid-row: auto;
+    }
+}

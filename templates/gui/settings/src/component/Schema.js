@@ -76,8 +76,7 @@ export default function Schema(props) {
 
                             }}
 
-                            title="Structured data is output in headers and the output of other plugins is switched off (Yoast,...).
-                        you can configure the setting of structured data in each post page or cpt"/>
+                            title="Open structured data configuration details."/>
                         </label>
 
                         {reducerState.mountModal &&

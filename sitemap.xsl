@@ -162,7 +162,7 @@
         </div>
     </xsl:template>
 
-    <xsl:template match="sitemap:loc|sitemap:lastmod|image:loc|image:caption|video:*">
+    <xsl:template match="sitemap:loc|sitemap:lastmod|image:loc|image:caption|video:*|xhtml:a|xhtml:div[@class='sitemap-summary']">
     </xsl:template>
 
     <xsl:template match="sitemap:changefreq|sitemap:priority">

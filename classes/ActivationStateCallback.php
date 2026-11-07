@@ -25,6 +25,7 @@ class ActivationStateCallback
         update_option('rsosesu_rewrite_version', Redirects::REWRITE_VERSION, false);
 
         self::ensureLicenseState();
+        SearchConsole::ensureSchema();
         update_option('rsosesu_cleanup_on_uninstall', 'keep', false);
     }
 
@@ -78,6 +79,7 @@ class ActivationStateCallback
     public static function deactivatePlugin()
     {
         do_action('rsosesu-unschedule_cronjobs');
+        wp_clear_scheduled_hook('rsosesu_search_console_sync_hook');
 
         if (get_option('rsosesu_cleanup_on_uninstall', 'keep') === 'delete') {
             if (self::releaseRemoteActivation()) {
@@ -174,15 +176,18 @@ class ActivationStateCallback
         $sitemapMetaPattern = $wpdb->esc_like('_rsosesu_sitemap_') . '%' . $wpdb->esc_like('_page');
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Uninstall cleanup must delete all plugin post metadata in one bounded query.
         $wpdb->query($wpdb->prepare(
-            'DELETE FROM %i WHERE meta_key = %s OR meta_key LIKE %s',
+            'DELETE FROM %i WHERE meta_key IN (%s, %s) OR meta_key LIKE %s',
             $wpdb->postmeta,
             '_rsosesu_meta',
+            '_rsosesu_optimization_history',
             $sitemapMetaPattern
         ));
 
         $licenseTable = $wpdb->prefix . 'rsosesu_license_state';
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- Explicit uninstall cleanup of the plugin-owned table.
         $wpdb->query($wpdb->prepare('DROP TABLE IF EXISTS %i', $licenseTable));
+
+        SearchConsole::deleteData();
 
         (new TransientCache())->clear();
 

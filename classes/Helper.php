@@ -102,6 +102,7 @@ class Helper
 
 
         add_filter('rsosesu-filter_posts_by_options', array(self::class, 'filterPostsByPluginOptions'));
+        add_filter('pre_get_document_title', array(self::class, 'filterDocumentTitle'), 20);
 
         add_action('rsosesu-load_custom_head', function () {
             if (is_category() || is_tag() || is_tax()) {
@@ -188,6 +189,25 @@ class Helper
         add_action('rsosesu-uninstall_plugin', function () {
             
         });
+    }
+
+    /** Uses a reviewed SEO title without changing the visible WordPress title. */
+    public static function filterDocumentTitle(string $title): string
+    {
+        if (is_admin() || is_feed()) {
+            return $title;
+        }
+        $isPostsPage = is_home() && get_option('show_on_front') === 'page';
+        if (!is_singular() && !$isPostsPage) {
+            return $title;
+        }
+        $postId = $isPostsPage ? (int)get_option('page_for_posts') : get_queried_object_id();
+        if (!$postId) {
+            return $title;
+        }
+        $meta = get_post_meta($postId, '_rsosesu_meta', true);
+        $seoTitle = is_array($meta) ? trim(wp_strip_all_tags((string)($meta['title'] ?? ''))) : '';
+        return $seoTitle !== '' ? $seoTitle : $title;
     }
 
     public static function getOption($option_name)

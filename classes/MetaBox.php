@@ -64,6 +64,9 @@ class MetaBox
         if (isset($_POST['keywords'])) {
             $meta_value['keywords'] = sanitize_text_field(wp_unslash($_POST['keywords']));
         }
+        if (isset($_POST['title'])) {
+            $meta_value['title'] = mb_substr(sanitize_text_field(wp_unslash($_POST['title'])), 0, 70);
+        }
         if (isset($_POST['description'])) {
             $meta_value['description'] = sanitize_textarea_field(wp_unslash($_POST['description']));
         }

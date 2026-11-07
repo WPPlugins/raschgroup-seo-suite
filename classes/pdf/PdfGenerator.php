@@ -189,6 +189,7 @@ class PdfGenerator
                         'post_content_h6_count' => $pv_value['h6']['value'] ? count($pv_value['h6']['value']) : 0,
                         'premium_score' => isset($pv_value['premium_score']) ? (int)$pv_value['premium_score'] : 0,
                         'health' => strtoupper((string)($summary['health'] ?? 'info')),
+                        'health_class' => $this->statusClass((string)($summary['health'] ?? 'info')),
                         'critical_count' => (int)($summary['critical'] ?? 0),
                         'warning_count' => (int)($summary['warning'] ?? 0),
                         'good_count' => (int)($summary['good'] ?? 0),
@@ -226,7 +227,7 @@ class PdfGenerator
         }
 
 
-        $this->set_fontsize(10)->set_pdf_margins(5, 10, 5)->set_margin_bottom(10)->generatePdf($pages, $filename);
+        $this->set_fontsize(9)->set_pdf_margins(8, 10, 8)->set_margin_bottom(12)->generatePdf($pages, $filename);
 
         return $this->generatePdfDownloadLink($filename);
     }
@@ -402,6 +403,7 @@ class PdfGenerator
             'details_page' => $detailsPage,
             'premium_score' => $premium_score,
             'health' => strtoupper((string)($criteria_summary['health'] ?? 'info')),
+            'health_class' => $this->statusClass((string)($criteria_summary['health'] ?? 'info')),
             'critical_count' => (int)($criteria_summary['critical'] ?? 0),
             'warning_count' => (int)($criteria_summary['warning'] ?? 0),
             'good_count' => (int)($criteria_summary['good'] ?? 0),
@@ -415,7 +417,7 @@ class PdfGenerator
 
         $pages = array($mustache->render(file_get_contents($template), $pdf_data));
 
-        $this->set_fontsize(10)->set_pdf_margins(5, 10, 5)->set_margin_bottom(10)->generatePdf($pages, 'post-details', null, 'P');
+        $this->set_fontsize(9)->set_pdf_margins(12, 12, 12)->set_margin_bottom(14)->generatePdf($pages, 'post-details', null, 'P');
 
         return $this->generatePdfDownloadLink('post-details');
     }
@@ -447,16 +449,24 @@ class PdfGenerator
             ? $postDetails['premium_criteria']
             : (is_array($postDetails['criteria'] ?? null) ? $postDetails['criteria'] : array());
 
-        return array_map(static function (array $criterion): array {
+        return array_map(function (array $criterion): array {
+            $status = (string)($criterion['status'] ?? 'info');
             return array(
                 'code' => (string)($criterion['code'] ?? ''),
                 'category' => strtoupper((string)($criterion['category'] ?? 'analysis')),
                 'title' => (string)($criterion['title'] ?? 'Criterion'),
-                'status' => strtoupper((string)($criterion['status'] ?? 'info')),
+                'status' => strtoupper($status),
+                'status_class' => $this->statusClass($status),
                 'value' => (string)($criterion['value'] ?? ''),
                 'recommendation' => (string)($criterion['recommendation'] ?? ''),
             );
         }, $criteria);
+    }
+
+    private function statusClass(string $status): string
+    {
+        $status = strtolower(trim($status));
+        return in_array($status, array('critical', 'warning', 'good'), true) ? $status : 'info';
     }
 
     private function generatePdfDownloadLink($pdf_name)

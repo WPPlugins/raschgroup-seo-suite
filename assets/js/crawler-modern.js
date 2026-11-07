@@ -6,6 +6,11 @@
   var premiumRoot = document.getElementById("rsosesu-premium-analysis-modern");
   var root = crawlerRoot || premiumRoot;
   if (!root || !config.rest_api || !config.token) return;
+  // A second evaluation would start another premium-post request. Its later
+  // response can replace an already interactive picker and collapse an open
+  // native select menu. Keep one controller per rendered root.
+  if (root.dataset.rsosesuModernInitialized === "1") return;
+  root.dataset.rsosesuModernInitialized = "1";
 
   var state = { rows: [], query: "", type: "all", health: "all", sort: "score-asc", selected: [], visibleIds: [] };
 
@@ -256,6 +261,75 @@
     window.setTimeout(function () { toast.classList.remove("is-visible"); window.setTimeout(function () { toast.remove(); }, 200); }, 4200);
   }
 
+  function closeMetadataDialog(dialog) {
+    if (!dialog) return;
+    if (dialog.open && typeof dialog.close === "function") dialog.close();
+    dialog.remove();
+  }
+
+  function descriptionLengthAssessment(value) {
+    var length = Array.from(String(value || "")).length;
+    return '<small class="rsosesu-description-assessment">' + length + ' characters</small>';
+  }
+
+  function openMetadataSuggestion(postId, onApplied) {
+    var existing = document.getElementById("rsosesu-metadata-suggestion-dialog");
+    if (existing) existing.remove();
+    var dialog = document.createElement("dialog");
+    dialog.id = "rsosesu-metadata-suggestion-dialog";
+    dialog.className = "rsosesu-metadata-dialog";
+    dialog.innerHTML = '<div class="rsosesu-metadata-dialog__panel"><header><div><span>Metadata assistant</span><h2>Review description and keywords</h2></div><button type="button" data-meta-close aria-label="Close"><span class="dashicons dashicons-no-alt"></span></button></header><div class="rsosesu-metadata-dialog__body"><div class="rsosesu-metadata-dialog__loading"><span class="rsosesu-button-spinner"></span> Creating suggestions from the page content …</div></div></div>';
+    document.body.appendChild(dialog);
+    dialog.querySelector("[data-meta-close]").addEventListener("click", function () { closeMetadataDialog(dialog); });
+    dialog.addEventListener("click", function (event) { if (event.target === dialog) closeMetadataDialog(dialog); });
+    if (typeof dialog.showModal === "function") dialog.showModal(); else dialog.setAttribute("open", "open");
+
+    request("meta-generation-preview", { method: "POST", body: JSON.stringify({ post_id: Number(postId) }) }).then(function (preview) {
+      var current = preview.current || {};
+      var suggested = preview.suggested || {};
+      var changed = preview.changed || {};
+      var missing = preview.missing || {};
+      var body = dialog.querySelector(".rsosesu-metadata-dialog__body");
+      body.innerHTML = '<p class="rsosesu-metadata-dialog__intro">The suggestions use the page title, headings, taxonomy and meaningful content terms. Review each value before applying it.</p>' +
+        '<form><article class="rsosesu-metadata-proposal ' + (changed.description ? "has-change" : "is-unchanged") + '"><label><input type="checkbox" name="apply_description" ' + (changed.description && missing.description ? "checked" : "") + ' ' + (!changed.description ? "disabled" : "") + '><strong>Apply meta description</strong>' + (!changed.description ? '<span>No change needed</span>' : "") + '</label><div><section><small>Current</small><p>' + escapeHtml(current.description || "Not set") + '</p>' + descriptionLengthAssessment(current.description) + '</section><section><small>Proposed</small><p>' + escapeHtml(suggested.description || "No reliable suggestion available") + '</p>' + descriptionLengthAssessment(suggested.description) + '</section></div></article>' +
+        '<article class="rsosesu-metadata-proposal ' + (changed.keywords ? "has-change" : "is-unchanged") + '"><label><input type="checkbox" name="apply_keywords" ' + (changed.keywords && missing.keywords ? "checked" : "") + ' ' + (!changed.keywords ? "disabled" : "") + '><strong>Apply focus keywords</strong>' + (!changed.keywords ? '<span>No change needed</span>' : "") + '</label><div><section><small>Current</small><p>' + escapeHtml(current.keywords || "Not set") + '</p></section><section><small>Proposed</small><p>' + escapeHtml(suggested.keywords || "No reliable suggestion available") + '</p></section></div></article>' +
+        '<footer><button type="button" class="button" data-meta-close-secondary>Cancel</button><button type="submit" class="button button-primary" ' + (!changed.description && !changed.keywords ? "disabled" : "") + '>Apply selected metadata</button></footer></form>';
+      body.querySelector("[data-meta-close-secondary]").addEventListener("click", function () { closeMetadataDialog(dialog); });
+      body.querySelector("form").addEventListener("submit", function (event) {
+        event.preventDefault();
+        var form = event.currentTarget;
+        var submit = form.querySelector('[type="submit"]');
+        var applyDescription = form.elements.apply_description.checked;
+        var applyKeywords = form.elements.apply_keywords.checked;
+        if (!applyDescription && !applyKeywords) {
+          showToast("Select at least one changed metadata field.", "warning");
+          return;
+        }
+        submit.disabled = true;
+        submit.innerHTML = '<span class="rsosesu-button-spinner"></span> Applying …';
+        request("meta-generation-apply", {
+          method: "POST",
+          body: JSON.stringify({
+            post_id: Number(postId), expected_hash: preview.expected_hash,
+            apply_description: applyDescription, apply_keywords: applyKeywords,
+            description: suggested.description || "", keywords: suggested.keywords || ""
+          })
+        }).then(function (result) {
+          closeMetadataDialog(dialog);
+          showToast((result.fields || []).join(" and ") + " applied.", "good");
+          if (typeof onApplied === "function") onApplied(result);
+        }).catch(function (error) {
+          submit.disabled = false;
+          submit.textContent = "Apply selected metadata";
+          showToast(error.message || "Metadata could not be applied.", "critical");
+        });
+      });
+    }).catch(function (error) {
+      dialog.querySelector(".rsosesu-metadata-dialog__body").innerHTML = '<div class="notice notice-error inline"><p>' + escapeHtml(error.message || "Suggestions could not be generated.") + '</p></div><footer><button type="button" class="button" data-meta-error-close>Close</button></footer>';
+      dialog.querySelector("[data-meta-error-close]").addEventListener("click", function () { closeMetadataDialog(dialog); });
+    });
+  }
+
   function exportReport(format, postIds, button) {
     var label = button ? button.innerHTML : "";
     var payload = { event: "generate-" + format };
@@ -317,6 +391,7 @@
         return '<article class="rsosesu-criterion" data-category="' + escapeHtml(item.category) + '">' + icon(item.status) + '<div class="rsosesu-criterion__body"><span>' + escapeHtml(item.category) + '</span><h3>' + escapeHtml(item.title) + '</h3><strong>' + escapeHtml(item.value) + '</strong><p>' + escapeHtml(item.hint) + '</p></div></article>';
       }).join("") + '</div></section></main>' +
       '<aside><section class="rsosesu-side-card"><span class="rsosesu-section-kicker">Assessment</span><h2>' + (centralHealth === "good" ? "Strong foundation" : centralHealth === "warning" ? "Good potential" : "Action required") + '</h2><p>' + (centralHealth === "good" ? "The page meets many core quality criteria. Keep an eye on warnings and technical details." : centralHealth === "warning" ? "The key foundations are in place. Address critical items first, followed by warnings." : "Start with critical snippet, structure, and indexing issues before refining the details.") + '</p><div class="rsosesu-mini-progress"><span style="width:' + score + '%"></span></div></section>' +
+      (postId ? '<section class="rsosesu-side-card rsosesu-metadata-review-card"><span class="rsosesu-section-kicker">Metadata assistant</span><h2>Description & keywords</h2><p>Generate logical suggestions from this page and review current and proposed values before applying them.</p><button class="rsosesu-modern-button rsosesu-modern-button--primary rsosesu-review-metadata" type="button">Review suggestions</button></section>' : '') +
       '<section class="rsosesu-side-card"><span class="rsosesu-section-kicker">Recommended workflow</span><ol class="rsosesu-next-steps"><li><span>01</span><div><strong>Critical issues</strong><p>Indexing and missing core elements.</p></div></li><li><span>02</span><div><strong>Strengthen relevance</strong><p>Snippet, keywords, and content depth.</p></div></li><li><span>03</span><div><strong>Refine technical SEO</strong><p>Links, media, schema, and speed.</p></div></li></ol></section></aside></div>' + technicalDetails(data) + '</div>';
 
     root.querySelectorAll(".rsosesu-criteria-filters button").forEach(function (button) {
@@ -331,6 +406,18 @@
     root.querySelectorAll(".rsosesu-detail-export").forEach(function (button) {
       button.addEventListener("click", function () { exportReport(button.dataset.exportFormat, [postId], button); });
     });
+    var metadataButton = root.querySelector(".rsosesu-review-metadata");
+    if (metadataButton) {
+      metadataButton.addEventListener("click", function () {
+        openMetadataSuggestion(postId, function () {
+          request("seo?post_ref=" + encodeURIComponent(postRef) + "&refresh=" + Date.now(), { cache: "no-store" }).then(function (fresh) {
+            detailsView(fresh, options);
+          }).catch(function (error) {
+            showToast("Metadata saved, but the open analysis could not be refreshed: " + error.message, "warning");
+          });
+        });
+      });
+    }
     root.querySelectorAll(".rsosesu-tech-tabs button").forEach(function (button) {
       button.addEventListener("click", function () {
         root.querySelectorAll(".rsosesu-tech-tabs button").forEach(function (item) { item.classList.remove("is-active"); });
@@ -432,26 +519,11 @@
   }
 
   function runSingleMetaGeneration(button, postId) {
-    var original = button.innerHTML;
-    button.disabled = true;
-    button.innerHTML = '<span class="rsosesu-button-spinner"></span> Completing …';
-    request("meta-generation", {
-      method: "POST",
-      body: JSON.stringify({ batch_size: 1, post_ids: [Number(postId)] })
-    }).then(function (result) {
-      if (Number(result.updated || 0) < 1) {
-        var code = result.errors && result.errors[0] ? result.errors[0].code : "No metadata generated";
-        throw new Error(code);
-      }
-      showToast("Description and keywords were added to this page.", "good");
-      return refreshCrawlerAfterMetadata().catch(function (error) {
+    openMetadataSuggestion(postId, function () {
+      refreshCrawlerAfterMetadata().catch(function (error) {
         showToast("Metadata saved, but the crawler could not be refreshed: " + error.message, "warning");
         return loadMetaStatus();
       });
-    }).catch(function (error) {
-      showToast("Metadata could not be added: " + (error.message || error), "critical");
-      button.disabled = false;
-      button.innerHTML = original;
     });
   }
 
@@ -572,24 +644,102 @@
     }
   }
 
-  function premiumPicker(posts) {
+  function premiumPicker(posts, forceRender) {
+    if (!forceRender && root.dataset.rsosesuView === "premium-picker" && root.querySelector("#rsosesu-premium-post")) {
+      return;
+    }
     posts = (Array.isArray(posts) ? posts : []).map(function (post) {
       return Object.assign({}, post, {
         title: stripHtml(post && post.title || ""),
         type: stripHtml(post && post.type || "")
       });
     });
+    var postOptions = posts.map(function (post) {
+      var value = String(post.post_ref || post.post_id);
+      var label = (post.title || "Untitled") + " · " + post.type;
+      return '<button type="button" role="option" aria-selected="false" data-value="' + escapeHtml(value) + '">' + escapeHtml(label) + '</button>';
+    }).join("");
+    root.dataset.rsosesuView = "premium-picker";
     root.innerHTML = '<div class="rsosesu-modern-shell"><header class="rsosesu-list-header rsosesu-list-header--premium"><div><span class="rsosesu-eyebrow"><i></i> RSO Premium Intelligence</span><h1>Premium SEO Analysis</h1><p>Run an in-depth analysis of individual content for relevance, structure, technical SEO, media, and performance.</p></div><div class="rsosesu-premium-mark"><span class="dashicons dashicons-chart-area"></span></div></header>' +
-      '<section class="rsosesu-analyse-launcher"><div><span class="rsosesu-section-kicker">New analysis</span><h2>Which content would you like to improve?</h2><p>Select a published page. A fresh analysis turns the findings into clear priorities.</p></div><div class="rsosesu-launcher-form"><label for="rsosesu-premium-post">Select content</label><select id="rsosesu-premium-post"><option value="">Please select …</option>' + posts.map(function (post) { return '<option value="' + escapeHtml(String(post.post_ref || post.post_id)) + '">' + escapeHtml(post.title || "Untitled") + ' · ' + escapeHtml(post.type) + '</option>'; }).join("") + '</select><button class="rsosesu-modern-button rsosesu-modern-button--primary" type="button" disabled>Start analysis <span>→</span></button></div></section>' +
+      '<section class="rsosesu-analyse-launcher"><div><span class="rsosesu-section-kicker">New analysis</span><h2>Which content would you like to improve?</h2><p>Select a published page. A fresh analysis turns the findings into clear priorities.</p></div><div class="rsosesu-launcher-form"><label id="rsosesu-premium-post-label">Select content</label><div class="rsosesu-premium-select"><button id="rsosesu-premium-post" class="rsosesu-premium-select__trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="rsosesu-premium-post-label rsosesu-premium-post-value" aria-controls="rsosesu-premium-post-options"><span id="rsosesu-premium-post-value">Please select …</span><span class="dashicons dashicons-arrow-down-alt2" aria-hidden="true"></span></button><div id="rsosesu-premium-post-options" class="rsosesu-premium-select__options" role="listbox" aria-labelledby="rsosesu-premium-post-label" hidden>' + postOptions + '</div></div><button class="rsosesu-modern-button rsosesu-modern-button--primary" data-rsosesu-premium-start type="button" disabled>Start analysis <span>→</span></button></div></section>' +
       '<section class="rsosesu-premium-benefits"><article><span class="dashicons dashicons-search"></span><h3>Snippet & Relevance</h3><p>Title, description, keywords, and content depth working together.</p></article><article><span class="dashicons dashicons-editor-ol"></span><h3>Structure & Media</h3><p>Heading hierarchy, image ALT coverage, and internal link signals.</p></article><article><span class="dashicons dashicons-performance"></span><h3>Technical & Performance</h3><p>Canonical URLs, indexability, schema, link errors, and response times.</p></article><article><span class="dashicons dashicons-flag"></span><h3>Clear priorities</h3><p>Critical items first, followed by opportunities with the greatest impact.</p></article></section></div>';
-    var select = root.querySelector("select");
-    var button = root.querySelector("button");
-    select.addEventListener("change", function () { button.disabled = !this.value; });
-    button.addEventListener("click", function () {
-      var post = posts.find(function (item) { return String(item.post_ref || item.post_id) === String(select.value); });
+    var picker = root.querySelector(".rsosesu-premium-select");
+    var trigger = picker.querySelector(".rsosesu-premium-select__trigger");
+    var selectedLabel = trigger.querySelector("#rsosesu-premium-post-value");
+    var options = picker.querySelector(".rsosesu-premium-select__options");
+    var optionButtons = Array.prototype.slice.call(options.querySelectorAll('[role="option"]'));
+    var startButton = root.querySelector("[data-rsosesu-premium-start]");
+    var selectedValue = "";
+    var outsideHandler = null;
+
+    function closePicker(restoreFocus) {
+      options.hidden = true;
+      trigger.setAttribute("aria-expanded", "false");
+      picker.classList.remove("is-open");
+      if (outsideHandler) {
+        document.removeEventListener("click", outsideHandler, true);
+        outsideHandler = null;
+      }
+      if (restoreFocus) trigger.focus();
+    }
+
+    function openPicker() {
+      options.hidden = false;
+      trigger.setAttribute("aria-expanded", "true");
+      picker.classList.add("is-open");
+      outsideHandler = function (event) {
+        if (!picker.contains(event.target)) closePicker(false);
+      };
+      document.addEventListener("click", outsideHandler, true);
+    }
+
+    trigger.addEventListener("click", function () {
+      if (options.hidden) openPicker();
+      else closePicker(false);
+    });
+    trigger.addEventListener("keydown", function (event) {
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        if (options.hidden) openPicker();
+        var target = event.key === "ArrowUp" ? optionButtons[optionButtons.length - 1] : optionButtons[0];
+        if (target) target.focus();
+      }
+      if (event.key === "Escape" && !options.hidden) {
+        event.preventDefault();
+        closePicker(false);
+      }
+    });
+    options.addEventListener("click", function (event) {
+      var option = event.target.closest('[role="option"]');
+      if (!option) return;
+      selectedValue = String(option.dataset.value || "");
+      selectedLabel.textContent = option.textContent;
+      optionButtons.forEach(function (item) {
+        item.setAttribute("aria-selected", item === option ? "true" : "false");
+      });
+      startButton.disabled = !selectedValue;
+      closePicker(true);
+    });
+    options.addEventListener("keydown", function (event) {
+      var current = optionButtons.indexOf(document.activeElement);
+      var next = current;
+      if (event.key === "ArrowDown") next = Math.min(optionButtons.length - 1, current + 1);
+      else if (event.key === "ArrowUp") next = Math.max(0, current - 1);
+      else if (event.key === "Home") next = 0;
+      else if (event.key === "End") next = optionButtons.length - 1;
+      else if (event.key === "Escape") {
+        event.preventDefault();
+        closePicker(true);
+        return;
+      } else return;
+      event.preventDefault();
+      if (optionButtons[next]) optionButtons[next].focus();
+    });
+    startButton.addEventListener("click", function () {
+      var post = posts.find(function (item) { return String(item.post_ref || item.post_id) === selectedValue; });
       if (!post) return;
-      button.disabled = true;
-      button.innerHTML = '<span class="rsosesu-button-spinner"></span> Running analysis …';
+      startButton.disabled = true;
+      startButton.innerHTML = '<span class="rsosesu-button-spinner"></span> Running analysis …';
       request("premium-analysis", { method: "POST", body: JSON.stringify({ post_ref: String(post.post_ref || post.post_id) }) }).then(function (response) {
         var analysis = response.analysis || response;
         var data = analysis.crawler || analysis;
@@ -602,7 +752,7 @@
       }).catch(function (error) {
         if (error.code === "invalid_post") {
           showToast("This content no longer exists. The content list has been refreshed.", "warning");
-          request("premium-posts").then(premiumPicker).catch(function (refreshError) {
+          request("premium-posts").then(function (refreshedPosts) { premiumPicker(refreshedPosts, true); }).catch(function (refreshError) {
             errorView(refreshError, init);
           });
           return;

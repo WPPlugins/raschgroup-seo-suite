@@ -43,17 +43,21 @@ export default function FaqItem(props){
 
                 </span>
 
-                <div className="mt-2" style={{ display: 'flex', justifyContent: 'space-between' }} >
+                <div className="mt-2 rsosesu-faq-actions" >
                     {link &&
 
-                        <a className="btn btn-secondary" href={link} target="_blank" rel="noreferrer"><InfoIcon icon={faExternalLink} /></a>
+                        <a className="btn btn-secondary rsosesu-faq-action" href={link}>
+                            <InfoIcon icon={faExternalLink} />
+                            <span>Open related page</span>
+                        </a>
                     }
                     {moreDetails &&
-                        <button className="btn btn-secondary" type="button" onClick={() => {
+                        <button className="btn btn-secondary rsosesu-faq-action" type="button" onClick={() => {
                             setShowModal(true)
                             dispatch(backdropActions.toggleBackdrop())
                         }} >
                             <InfoIcon icon={faInfoCircle} />
+                            <span>More details</span>
                         </button>
                     }
 

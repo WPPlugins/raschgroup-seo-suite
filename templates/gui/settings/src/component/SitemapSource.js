@@ -48,7 +48,7 @@ export default function SitemapSource(props) {
                 <p>Generates sitemaps dynamically when sitemap.xml or sitemap_index.xml is requested.
                 </p>
                 <p><strong>Parse post HTML</strong> is more detailed but takes longer.
-                    <InfoIcon icon={faInfoCircle} title="Use this option to include XHTML links, images, and videos found outside the post content, such as in the page header or footer."
+                    <InfoIcon icon={faInfoCircle} title="Open details about parsing the complete post HTML."
 
                         onClick={() => {
                             reducerDispatch({
@@ -130,7 +130,7 @@ export default function SitemapSource(props) {
                 <strong>Static</strong>
                 <p>Generates downloadable sitemap files.</p>
                 <p><strong>Parse post HTML</strong> is more detailed but takes longer.
-                    <InfoIcon icon={faInfoCircle} title="Use this option to include XHTML links, images, and videos found outside the post content, such as in the page header or footer."
+                    <InfoIcon icon={faInfoCircle} title="Open details about parsing the complete post HTML."
 
                         onClick={() => {
                             reducerDispatch({

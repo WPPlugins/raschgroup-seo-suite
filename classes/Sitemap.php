@@ -17,8 +17,6 @@ class Sitemap
 
 
 
-    private static ?string $xslStylesheet = RSOSESU_PLUGIN_URL . 'sitemap.xsl';
-
 
     public  function __construct(){
         add_action('rsosesu-render_sitemap_dynamically',array($this,'generateSitemapDynamically'));
@@ -34,7 +32,7 @@ class Sitemap
 
                 if (!$is_writable) {
                     $header = 'Generate Xml failed';
-                    $body = '<p><strong>' . RSOSESU_PLUGIN_DIR . '</strong> is not writable.<br>In order to be able to generate the XML or PDF files, the path <i class="fa fa-info-circle" title="' . RSOSESU_PLUGIN_DIR . '" ></i><span class="info-bubble bg-info"></span> must be writable</p>';
+                    $body = '<p><strong>' . RSOSESU_PLUGIN_DIR . '</strong> is not writable.<br>The plugin directory must be writable to generate XML or PDF files.</p>';
                     $error = true;
                 } else {
 
@@ -165,7 +163,14 @@ class Sitemap
         $xmlStructureArray = self::getXmlStructureArray($anchors, $post_type);
 
 
-        XmlGenerator::generateXmlFromArray('urlset', $xmlStructureArray, $name, $path, true);
+        XmlGenerator::generateXmlFromArray(
+            'urlset',
+            $xmlStructureArray,
+            $name,
+            $path,
+            true,
+            self::getStylesheetUrl()
+        );
     }
 
 
@@ -176,9 +181,10 @@ class Sitemap
             '@attributes' => array(
                 'xmlns:xsi' => "http://www.w3.org/2001/XMLSchema-instance",
                 'xmlns:image' => "http://www.google.com/schemas/sitemap-image/1.1",
+                'xmlns:video' => "http://www.google.com/schemas/sitemap-video/1.1",
                 'xsi:schemaLocation' => "http://www.sitemaps.org/schemas/sitemap/0.9 http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd http://www.google.com/schemas/sitemap-image/1.1 http://www.google.com/schemas/sitemap-image/1.1/sitemap-image.xsd",
                 'xmlns' => "http://www.sitemaps.org/schemas/sitemap/0.9",
-                'xmlns:xhtml' => $dynamicaly ? "http://www.w3.org/1999/xhtml" : "http://www.w3.org/TR/xhtml11/xhtml11_schema.html"
+                'xmlns:xhtml' => "http://www.w3.org/1999/xhtml"
             ),
 
         );
@@ -192,9 +198,14 @@ class Sitemap
         $cf_post_type = Helper::getOption('cf_' . $post_type);
 
         $default_pr_post_type = Helper::getOption('pr_' . $post_type);
+        if (!is_numeric($default_pr_post_type)) {
+            $default_pr_post_type = '0.5';
+        }
 
 
-        $pr_post_type = $calculate_priority_enabled ? Helper::calculatePostTypePriority($post_type) : $default_pr_post_type;
+        $max_comment_count = $calculate_priority_enabled
+            ? Helper::getMaxPostTypeCommentsCount($post_type)
+            : 0;
 
         if ($anchors && !empty($anchors)) {
 
@@ -245,7 +256,19 @@ class Sitemap
 
                 $urlArray['lastmod'] = $anchor['post_modified'];
                 $urlArray['changefreq'] = $is_home ? $cf_home : $cf_post_type;
-                $urlArray['priority'] = $is_home ? $pr_home : $pr_post_type;
+                $urlArray['priority'] = $is_home
+                    ? $pr_home
+                    : ($calculate_priority_enabled
+                        ? Helper::calculateCommentPriority(
+                            $anchor['comment_count'] ?? 0,
+                            $max_comment_count,
+                            $default_pr_post_type
+                        )
+                        : $default_pr_post_type);
+                $urlArray['xhtml:a'] = array(
+                    '@attributes' => array('href' => $anchor['href']),
+                    '@value' => $anchor['href'],
+                );
 
 
                 if ($images && !empty($images)) {
@@ -310,7 +333,22 @@ class Sitemap
             }
         }
 
-        return $xmlStructureArray;
+        $url_count = isset($xmlStructureArray['url']) && is_array($xmlStructureArray['url'])
+            ? count($xmlStructureArray['url'])
+            : 0;
+        $ordered_structure = array(
+            '@attributes' => $xmlStructureArray['@attributes'],
+            'xhtml:div' => array(
+                '@attributes' => array('class' => 'sitemap-summary'),
+                '@value' => self::getSummaryText($url_count, 'URL'),
+            ),
+        );
+
+        if ($url_count > 0) {
+            $ordered_structure['url'] = $xmlStructureArray['url'];
+        }
+
+        return $ordered_structure;
     }
 
 
@@ -341,7 +379,7 @@ class Sitemap
     public static function generateIndexSitemap($posts, $filePath = RSOSESU_PLUGIN_DIR, $filename = 'sitemap_index')
     {
 
-        $xmlString = self::getIndexXmlString($posts, false);
+        $xmlString = self::getIndexXmlString($posts);
 
         $dom = new DOMDocument;
         $dom->preserveWhiteSpace = false;
@@ -354,7 +392,8 @@ class Sitemap
     private static function getXmlString($array)
     {
 
-        $xmlString = '<?xml version="1.0" encoding="UTF-8"?><?xml-stylesheet type="text/xsl" href="' . self::$xslStylesheet . '"?>';
+        $xmlString = '<?xml version="1.0" encoding="UTF-8"?>';
+        $xmlString .= self::getStylesheetInstruction();
 
         $xmlString .= '<urlset ';
 
@@ -381,6 +420,7 @@ class Sitemap
         if ($urls && !empty($urls)) {
 
             $urls = array_values($urls)[0];
+            $xmlString .= self::getSummaryString(count($urls), 'URL');
 
             foreach ($urls as $url) {
 
@@ -396,6 +436,7 @@ class Sitemap
                 $xmlString .= self::getLastModString($url['lastmod']);
                 $xmlString .= self::getChangeFrequencyString($url['changefreq']);
                 $xmlString .= self::getPriorityString($url['priority']);
+                $xmlString .= self::getPresentationLinkString($url['loc']);
 
                 if ($images && !empty($images)) {
                     $xmlString .= self::getImageString($images);
@@ -490,14 +531,34 @@ class Sitemap
         return $xmlString;
     }
 
-    public static function getIndexXmlString($posts, $withStylesheet = true)
+    private static function getPresentationLinkString($url)
+    {
+        $escaped_url = htmlspecialchars($url, ENT_QUOTES | ENT_XML1, 'UTF-8');
+
+        return '<xhtml:a href="' . $escaped_url . '">' . $escaped_url . '</xhtml:a>';
+    }
+
+    private static function getSummaryText($count, $item_type)
+    {
+        $count = max(0, (int) $count);
+        $item_type = $item_type === 'sitemap' ? 'sitemap' : 'URL';
+        $plural = $count === 1 ? $item_type : $item_type . 's';
+
+        return 'This ' . ($item_type === 'sitemap' ? 'index' : 'sitemap') . ' contains ' . $count . ' ' . $plural . '.';
+    }
+
+    private static function getSummaryString($count, $item_type)
+    {
+        return '<xhtml:div class="sitemap-summary">'
+            . htmlspecialchars(self::getSummaryText($count, $item_type), ENT_QUOTES | ENT_XML1, 'UTF-8')
+            . '</xhtml:div>';
+    }
+
+    public static function getIndexXmlString($posts)
     {
 
         $xmlString = '<?xml version="1.0" encoding="UTF-8"?>';
-
-        if ($withStylesheet) {
-            $xmlString .= '<?xml-stylesheet type="text/xsl" href="' . self::$xslStylesheet . '"?>';
-        }
+        $xmlString .= self::getStylesheetInstruction();
 
         $xmlString .= '<sitemapindex
           xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
@@ -506,6 +567,8 @@ class Sitemap
           xmlns:video="http://www.google.com/schemas/sitemap-video/1.1"
           xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">';
 
+        $sitemap_entries = '';
+        $sitemap_count = 0;
         $url_per_page = max(1, (int) Helper::getOption('sitemap_url_per_page'));
         foreach ($posts as $key => $post) {
             if (!is_array($post) || $post === array()) {
@@ -519,18 +582,42 @@ class Sitemap
 
                 while ($i <= $pages_count) {
                     $sitemap_url = site_url('sitemap-' . $key . '-' . $i . '.xml');
-                    $xmlString .= '<sitemap><loc>' . $sitemap_url . '</loc><lastmod>' . wp_date('c') . '</lastmod></sitemap>';
+                    $escaped_sitemap_url = htmlspecialchars($sitemap_url, ENT_QUOTES | ENT_XML1, 'UTF-8');
+                    $sitemap_entries .= '<sitemap><loc>' . $escaped_sitemap_url . '</loc><lastmod>' . wp_date('c') . '</lastmod>';
+                    $sitemap_entries .= self::getPresentationLinkString($sitemap_url) . '</sitemap>';
+                    $sitemap_count++;
                     $i++;
                 }
             } else {
                 $sitemap_url = site_url('sitemap-' . $key . '.xml');
-                $xmlString .= '<sitemap><loc>' . $sitemap_url . '</loc><lastmod>' . wp_date('c') . '</lastmod></sitemap>';
+                $escaped_sitemap_url = htmlspecialchars($sitemap_url, ENT_QUOTES | ENT_XML1, 'UTF-8');
+                $sitemap_entries .= '<sitemap><loc>' . $escaped_sitemap_url . '</loc><lastmod>' . wp_date('c') . '</lastmod>';
+                $sitemap_entries .= self::getPresentationLinkString($sitemap_url) . '</sitemap>';
+                $sitemap_count++;
             }
         }
 
+        $xmlString .= self::getSummaryString($sitemap_count, 'sitemap');
+        $xmlString .= $sitemap_entries;
         $xmlString .= '</sitemapindex>';
 
         return $xmlString;
+    }
+
+    private static function getStylesheetUrl()
+    {
+        return RSOSESU_PLUGIN_URL . 'sitemap.css';
+    }
+
+    private static function getStylesheetInstruction()
+    {
+        $stylesheet_url = htmlspecialchars(
+            self::getStylesheetUrl(),
+            ENT_QUOTES | ENT_XML1,
+            'UTF-8'
+        );
+
+        return '<?xml-stylesheet type="text/css" href="' . $stylesheet_url . '"?>';
     }
     public static function generateSitemapDynamically($type, $page = 1)
     {

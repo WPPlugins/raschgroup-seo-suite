@@ -106,7 +106,7 @@ export default function SchemaGenerally() {
                         <Fragment>
                             <tr>
                                 <td>
-                                    <label>Structured Data Method: <i className="fa fa-info-circle" title="structured data generation method"></i></label>
+                                    <label>Structured Data Method: <InfoIcon withBubble={true} icon={faInfoCircle} title="Choose how structured data is generated for this content." /></label>
                                 </td>
                                 <td>
 

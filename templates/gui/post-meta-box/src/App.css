@@ -1281,3 +1281,105 @@ a.index-links {
     padding: 14px;
   }
 }
+
+
+/* Unified help tooltip used by every plugin interface. */
+.rsosesu-modern-page .card:has(.rsosesu-info-icon) {
+  overflow: visible;
+}
+
+.rsosesu-info-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-inline-start: 3px;
+  color: #176fd0;
+  line-height: 1;
+  vertical-align: middle;
+  cursor: help;
+}
+
+.rsosesu-modern-page .btn .rsosesu-info-icon,
+.rsosesu-pages .btn .rsosesu-info-icon,
+.rsosesu-modern-page .button .rsosesu-info-icon,
+.rsosesu-pages .button .rsosesu-info-icon {
+  color: inherit;
+  cursor: inherit;
+}
+
+.rsosesu-modern-page .btn .rsosesu-info-icon > svg,
+.rsosesu-pages .btn .rsosesu-info-icon > svg,
+.rsosesu-modern-page .button .rsosesu-info-icon > svg,
+.rsosesu-pages .button .rsosesu-info-icon > svg {
+  display: block;
+  width: 1em;
+  height: 1em;
+  color: inherit;
+  fill: currentColor;
+}
+
+.rsosesu-info-icon[role="button"] {
+  border-radius: 50%;
+  outline: none;
+}
+
+.rsosesu-info-icon[role="button"]:focus-visible {
+  box-shadow: 0 0 0 3px rgba(23, 111, 208, .24);
+}
+
+.rsosesu-info-icon > .info-bubble.react {
+  position: absolute;
+  z-index: 10000;
+  left: 50%;
+  bottom: calc(100% + 9px);
+  width: max-content;
+  min-width: 150px;
+  max-width: min(320px, calc(100vw - 32px));
+  height: auto;
+  padding: 9px 11px;
+  transform: translateX(-50%);
+  border: 1px solid #315b79;
+  border-radius: 7px;
+  background: #0d3152 !important;
+  box-shadow: 0 10px 28px rgba(7, 26, 46, .28);
+  color: #fff !important;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.45;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+.rsosesu-info-icon > .info-bubble.react::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  border-right: 1px solid #315b79;
+  border-bottom: 1px solid #315b79;
+  background: #0d3152;
+}
+
+.rsosesu-info-icon--reverse > .info-bubble.react {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+
+.rsosesu-info-icon--reverse > .info-bubble.react::after {
+  right: 8px;
+  left: auto;
+  transform: translateY(-50%) rotate(45deg);
+}
+.rsosesu-description-length {
+  display: block;
+  margin-top: -5px;
+  color: #62758a;
+  font-weight: 700;
+}

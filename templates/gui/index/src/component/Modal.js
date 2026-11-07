@@ -40,16 +40,17 @@ export default function Modal(props) {
                 {header}
 
             </div>
-            <span className="copy-icon" style={{ position: 'absolute', right: 30, cursor: 'copy' }} >
+            <div className="rsosesu-modal-actions">
+            <span className="copy-icon">
                 {reducerState.copy ?
 
                     <Fragment>
-                        <InfoIcon reverse={true} withBubble={true} icon={reducerState.copyIcon} title={reducerState.copyIcon === faCheck ? 'copied in clipboard' : 'page is not secure to copy in clipboard'} size="lg" />
+                        <InfoIcon reverse={true} withBubble={true} icon={reducerState.copyIcon} title={reducerState.copyIcon === faCheck ? 'Copied to clipboard' : 'Clipboard access is unavailable.'} ariaLabel={reducerState.copyIcon === faCheck ? 'Copied to clipboard' : 'Clipboard access is unavailable'} size="lg" />
 
                     </Fragment>
                     :
                     <Fragment>
-                        <InfoIcon reverse={true} delay={3000} withBubble={true} icon={faCopy} title="copy json" size="lg" onClick={(event) => {
+                        <InfoIcon reverse={true} delay={3000} withBubble={true} icon={faCopy} title="Copy JSON" ariaLabel="Copy JSON" size="lg" onClick={() => {
 
                             let isSecure = window.isSecureContext
                             if (isSecure) {
@@ -72,9 +73,10 @@ export default function Modal(props) {
                 }
 
             </span>
-            <span className="modal-close-btn" > <InfoIcon icon={faClose} onClick={() => {
+            <span className="modal-close-btn" > <InfoIcon icon={faClose} title="Close dialog" ariaLabel="Close dialog" onClick={() => {
                 onClose()
             }} /></span>
+            </div>
 
 
         </div>

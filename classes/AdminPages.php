@@ -51,6 +51,20 @@ class AdminPages
                 (string)(filemtime(RSOSESU_PLUGIN_DIR . 'assets/css/admin-local.css') ?: RSOSESU_PLUGIN_VERSION)
             );
 
+            // Image SEO is server-rendered and does not need the shared React
+            // bundle or the compiled application stylesheet.
+            if ($this->requestKey('page') === 'rsosesu_image_seo') {
+                wp_enqueue_style('rsosesu-local-admin');
+                $imageSeoScript = RSOSESU_PLUGIN_DIR . 'assets/js/image-seo.js';
+                wp_enqueue_script(
+                    'rsosesu-image-seo',
+                    RSOSESU_PLUGIN_URL . 'assets/js/image-seo.js',
+                    array(),
+                    (string)(filemtime($imageSeoScript) ?: RSOSESU_PLUGIN_VERSION),
+                    true
+                );
+                return;
+            }
 
             wp_enqueue_script('rash-seo-js');
 
@@ -63,6 +77,17 @@ class AdminPages
                     RSOSESU_PLUGIN_URL . 'assets/js/license-form.js',
                     array(),
                     RSOSESU_PLUGIN_VERSION,
+                    true
+                );
+            }
+
+            if ($this->requestKey('page') === 'rsosesu_search_opportunities') {
+                $scoreGuideScript = RSOSESU_PLUGIN_DIR . 'assets/js/search-opportunities.js';
+                wp_enqueue_script(
+                    'rsosesu-search-opportunities',
+                    RSOSESU_PLUGIN_URL . 'assets/js/search-opportunities.js',
+                    array(),
+                    (string)(filemtime($scoreGuideScript) ?: RSOSESU_PLUGIN_VERSION),
                     true
                 );
             }
@@ -91,11 +116,12 @@ class AdminPages
             }
 
             if (in_array($adminPage, array('rsosesu_crawler', 'rsosesu_premium_analysis'), true)) {
+                $crawlerModernScript = RSOSESU_PLUGIN_DIR . 'assets/js/crawler-modern.js';
                 wp_enqueue_script(
                     'rsosesu-crawler-modern',
                     RSOSESU_PLUGIN_URL . 'assets/js/crawler-modern.js',
                     array(),
-                    RSOSESU_PLUGIN_VERSION,
+                    (string)(filemtime($crawlerModernScript) ?: RSOSESU_PLUGIN_VERSION),
                     true
                 );
             }
@@ -127,7 +153,7 @@ class AdminPages
     private function shouldLoadAssets(string $hookSuffix): bool
     {
         $page = $this->requestKey('page');
-        if (in_array($page, array('rsosesu_base', 'rsosesu_settings', 'rsosesu_archive_seo', 'rsosesu_crawler', 'rsosesu_premium_analysis'), true)) {
+        if (in_array($page, array('rsosesu_base', 'rsosesu_settings', 'rsosesu_archive_seo', 'rsosesu_crawler', 'rsosesu_premium_analysis', 'rsosesu_search_opportunities', 'rsosesu_image_seo'), true)) {
             return current_user_can('manage_options');
         }
 
@@ -246,6 +272,8 @@ class AdminPages
         add_submenu_page('rsosesu_base', 'Archive SEO', 'Archive SEO', 'manage_options', 'rsosesu_archive_seo', array(ArchiveSeo::class, 'renderPage'));
         add_submenu_page('rsosesu_base', 'Crawler', 'Crawler', 'manage_options', 'rsosesu_crawler', array($this, 'getCrawlerTemplate'));
         add_submenu_page('rsosesu_base', 'RSO Analysis Service', 'Analysis Service', 'manage_options', 'rsosesu_premium_analysis', array($this, 'getPremiumAnalysisTemplate'));
+        add_submenu_page('rsosesu_base', 'Search Opportunities', 'Search Opportunities', 'manage_options', 'rsosesu_search_opportunities', array($this, 'getSearchOpportunitiesTemplate'));
+        add_submenu_page('rsosesu_base', 'Image SEO', 'Image SEO', 'manage_options', 'rsosesu_image_seo', array($this, 'getImageSeoTemplate'));
     }
 
     public function getPluginIndexTemplate()
@@ -267,6 +295,16 @@ class AdminPages
     public function getPremiumAnalysisTemplate()
     {
         include RSOSESU_PLUGIN_DIR . 'templates/premium-analysis.php';
+    }
+
+    public function getSearchOpportunitiesTemplate()
+    {
+        include RSOSESU_PLUGIN_DIR . 'templates/search-opportunities.php';
+    }
+
+    public function getImageSeoTemplate()
+    {
+        include RSOSESU_PLUGIN_DIR . 'templates/image-seo.php';
     }
 
 }

@@ -52,10 +52,25 @@ class XmlGenerator
             }
         });
     }
-    public static function generateXmlFromArray($root, $array, $filename, $filePath = '.', $download = false)
+    public static function generateXmlFromArray(
+        $root,
+        $array,
+        $filename,
+        $filePath = '.',
+        $download = false,
+        $stylesheetUrl = null
+    )
     {
 
         $xml = Array2XML::createXML($root, $array);
+
+        if (is_string($stylesheetUrl) && $stylesheetUrl !== '') {
+            $stylesheet = $xml->createProcessingInstruction(
+                'xml-stylesheet',
+                'type="text/css" href="' . esc_url_raw($stylesheetUrl) . '"'
+            );
+            $xml->insertBefore($stylesheet, $xml->documentElement);
+        }
 
         $xml->save($filePath . '/' . $filename . '.xml');
     }

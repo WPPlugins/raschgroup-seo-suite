@@ -78,7 +78,7 @@ export default function Priority(props) {
                     }))
                 }}  />
                 <label>
-                    Priority by comment count <InfoIcon delay={3000} withBubble={true} icon={faInfoCircle} title="Calculated from the number of comments." />
+                    Priority by comment count <InfoIcon delay={5000} withBubble={true} icon={faInfoCircle} title="Calculated per URL from approved comments relative to the most-commented URL of the same content type. Fixed priority is used when no comments exist." />
                 </label>
 
             </div>

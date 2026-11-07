@@ -159,8 +159,13 @@ class PostActions
 
         $google_indexing_json=Helper::getOption('google_indexing_json');
 
-        $json = stripslashes(Helper::decryptString($google_indexing_json));
-        $credentialsConfig = json_decode($json, true);
+        $json = Helper::decryptString($google_indexing_json);
+        $credentialsConfig = is_string($json) ? json_decode($json, true) : null;
+        if (!is_array($credentialsConfig) && is_string($json)) {
+            // Compatibility for credentials that previously arrived with an
+            // additional escaping layer before encryption.
+            $credentialsConfig = json_decode(stripslashes($json), true);
+        }
         if (
             !is_array($credentialsConfig)
             || empty($credentialsConfig['client_email'])

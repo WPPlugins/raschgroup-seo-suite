@@ -126,7 +126,8 @@ trait WpQuery
                 'post_modified' => wp_date('c', strtotime($post_modified)),
                 'post_content' => $post->post_content,
                 'curlData' => $curl,
-                'post_title' => property_exists($post, 'cat_name') ? $post->cat_name : $post->post_title
+                'post_title' => property_exists($post, 'cat_name') ? $post->cat_name : $post->post_title,
+                'comment_count' => property_exists($post, 'comment_count') ? max(0, (int) $post->comment_count) : 0,
 
             );
         }
@@ -191,11 +192,13 @@ trait WpQuery
 
     public static function getPostCommentsCount($post_id)
     {
-        return count(get_comments(
+        return (int) get_comments(
             array(
-                'post_id' => $post_id
+                'post_id' => (int) $post_id,
+                'status' => 'approve',
+                'count' => true,
             )
-        ));
+        );
     }
 
 
@@ -210,11 +213,57 @@ trait WpQuery
     public static function getPostTypeCommentsCount($post_type)
     {
 
-        return count(get_comments(
+        return (int) get_comments(
             array(
-                'post_type' => $post_type
+                'post_type' => sanitize_key($post_type),
+                'status' => 'approve',
+                'count' => true,
             )
-        ));
+        );
+    }
+
+
+    public static function getMaxPostTypeCommentsCount($post_type)
+    {
+        $post_type = sanitize_key($post_type);
+        if ($post_type === '' || $post_type === 'category') {
+            return 0;
+        }
+
+        $query = new \WP_Query(
+            array(
+                'post_type' => $post_type,
+                'post_status' => 'publish',
+                'posts_per_page' => 1,
+                'orderby' => 'comment_count',
+                'order' => 'DESC',
+                'fields' => 'ids',
+                'no_found_rows' => true,
+                'ignore_sticky_posts' => true,
+            )
+        );
+
+        if (empty($query->posts)) {
+            return 0;
+        }
+
+        return max(0, (int) get_post_field('comment_count', (int) $query->posts[0]));
+    }
+
+
+    public static function calculateCommentPriority($comment_count, $max_comment_count, $fallback = 0.5)
+    {
+        $comment_count = max(0, (int) $comment_count);
+        $max_comment_count = max(0, (int) $max_comment_count);
+        $fallback = min(1.0, max(0.0, (float) $fallback));
+
+        if ($max_comment_count === 0) {
+            return number_format($fallback, 1, '.', '');
+        }
+
+        $priority = min(1.0, max(0.0, $comment_count / $max_comment_count));
+
+        return number_format(round($priority, 1), 1, '.', '');
     }
 
 
@@ -224,7 +273,11 @@ trait WpQuery
         $total_comments = self::getTotalCommentsCount();
         $comment_count = self::getPostTypeCommentsCount($post_type);
 
-        return round(($comment_count * 100 / $total_comments) / 100, 1);
+        if ($total_comments <= 0) {
+            return 0.0;
+        }
+
+        return min(1.0, max(0.0, round($comment_count / $total_comments, 1)));
     }
 
 

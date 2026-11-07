@@ -11,7 +11,8 @@ import Robots from './Robots';
 import Schema from './Schema';
 import Sitemap from './Sitemap';
 
-import { faArrowsRotate, faPenToSquare, faTrash } from '@fortawesome/free-solid-svg-icons';
+import { faArrowsRotate, faPenToSquare, faSliders, faTrash } from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Fragment, useEffect, useReducer, useRef, useState } from 'react';
 import useFetch from '../hook/useFetch';
 import { backdropActions } from '../store/backdrop-slice';
@@ -65,7 +66,9 @@ const Wrapper = ({ children }) => {
                 <h1>RSO settings</h1>
                 <p>Configure indexing, crawler, sitemap, caching and structured data in one workspace.</p>
             </div>
-            <span className="rsosesu-modern-header__icon fa fa-sliders" aria-hidden="true"></span>
+            <span className="rsosesu-modern-header__icon" aria-hidden="true">
+                <FontAwesomeIcon icon={faSliders} />
+            </span>
         </header>
         <ActionButtons />
         <nav>
@@ -131,7 +134,7 @@ const ResetCacheComponent = (props) => {
         }} />
 
 
-        <button type='button' className='btn btn-secondary mb-3' onClick={() => {
+        <button type='button' className='btn btn-secondary mb-3 rsosesu-settings-action-btn' onClick={() => {
             onAccept(resetCaches)
             setProgress(true)
             setLoader(true)

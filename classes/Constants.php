@@ -547,6 +547,7 @@ class Constants
         'disable_indexnow',
         'disable_google_indexing',
         'keywords',
+        'title',
         'description',
         'schema_type',
         'structured_data_method',

@@ -1,48 +1,11 @@
 <style>
-    body { color: #172033; font-family: helvetica, sans-serif; }
-    .brand { color: #69b4ff; font-size: 8px; font-weight: bold; letter-spacing: 1px; }
-    .header { background-color: #0f2747; color: #ffffff; padding: 16px; border-top: 5px solid #176fd0; }
-    .header h1 { font-size: 19px; margin: 3px 0 0; }
-    .header p { color: #d8e5f3; font-size: 9px; margin: 4px 0 0; }
-    table { border-collapse: collapse; width: 100%; }
-    .summary { margin-top: 12px; }
-    .summary th { background-color: #edf3ff; color: #33415d; font-size: 8px; font-weight: bold; padding: 6px; }
-    .summary td { border-bottom: 1px solid #e2e7f0; font-size: 8px; padding: 6px; }
-    .post-title { color: #0b1530; font-weight: bold; }
-    .criteria-title { background-color: #f5f7fb; color: #3268f2; font-size: 8px; font-weight: bold; padding: 7px; }
-    .criteria th { background-color: #f7f9fc; color: #59667d; font-size: 7px; padding: 5px; }
-    .criteria td { border-bottom: 1px solid #edf0f5; font-size: 7px; padding: 5px; }
-    .footer { color: #7a8598; font-size: 8px; margin-top: 10px; text-align: right; }
+body{color:#263548;font-family:helvetica,sans-serif;font-size:8px;line-height:1.4}table{border-collapse:collapse;width:100%}td,th{vertical-align:top}
+.header{background-color:#0d3152;color:#fff;padding:17px 19px;border-top:5px solid #176fd0}.brand{color:#78c9ff;font-size:8px;font-weight:bold;letter-spacing:1px}.header h1{color:#fff;font-size:20px;line-height:1.2;margin:5px 0 3px}.header p{color:#d5e5f2;font-size:8px;margin:0}
+.summary{margin-top:12px;table-layout:fixed}.summary th{background-color:#eaf3fc;border-bottom:2px solid #176fd0;color:#38516a;font-size:7px;font-weight:bold;line-height:1.2;padding:7px 5px;text-align:left}.summary td{border-bottom:1px solid #dfe7ef;color:#31465a;font-size:8px;padding:7px 5px}.summary tr:nth-child(odd) td{background-color:#f8fafc}.post-title{color:#0d3152;font-weight:bold}.post-heading{background-color:#0d3152;color:#fff;font-size:9px;font-weight:bold;padding:8px 9px}
+.criteria{table-layout:fixed}.criteria th{background-color:#edf3f8;border-bottom:1px solid #cfdde9;color:#52677b;font-size:7px;font-weight:bold;line-height:1.2;padding:6px;text-align:left}.criteria td{border-bottom:1px solid #e2e9f0;color:#31465a;font-size:8px;line-height:1.4;padding:6px;word-wrap:break-word}.criteria tr:nth-child(odd) td{background-color:#f8fafc}.status{color:#0d3152;font-weight:bold}.status-critical{background-color:#fdebed!important;color:#a32135}.status-warning{background-color:#fff3dc!important;color:#8a5a0a}.status-good{background-color:#e8f6ef!important;color:#176c4f}.status-info{background-color:#eaf3fc!important;color:#245f91}.spacer{height:10px}.footer{border-top:1px solid #dbe4ec;color:#7a8798;font-size:7px;margin-top:12px;padding-top:7px;text-align:right}
 </style>
-
-<div class="header">
-    <div class="brand">RASCHGROUP · PWRSTACK / RSO</div>
-    <h1>Website-Analysebericht</h1>
-    <p>{{site_url}} · Erstellt am {{generated_at}} Uhr · Seite {{page_number}} von {{pages_count}}</p>
-</div>
-
-<table class="summary">
-    <tr>
-        <th width="5%">ID</th><th width="24%">Page</th><th width="8%">Type</th><th width="7%">Score</th>
-        <th width="9%">Status</th><th width="7%">Critical</th><th width="8%">Optimize</th>
-        <th width="9%">Words</th><th width="7%">Images</th><th width="8%">H1</th><th width="8%">H2</th>
-    </tr>
-    {{#posts}}
-    <tr>
-        <td>{{post_id}}</td><td class="post-title">{{post_title}}</td><td>{{post_type}}</td><td>{{premium_score}}</td>
-        <td>{{health}}</td><td>{{critical_count}}</td><td>{{warning_count}}</td>
-        <td>{{post_content_words_count}}</td><td>{{image_count}}</td><td>{{post_content_h1_count}}</td><td>{{post_content_h2_count}}</td>
-    </tr>
-    <tr><td colspan="11" class="criteria-title">Quality criteria for {{post_title}}</td></tr>
-    <tr><td colspan="11">
-        <table class="criteria">
-            <tr><th width="13%">Category</th><th width="20%">Criterion</th><th width="10%">Status</th><th width="19%">Value</th><th width="38%">Recommendation</th></tr>
-            {{#criteria}}
-            <tr><td>{{category}}</td><td>{{title}}</td><td>{{status}}</td><td>{{value}}</td><td>{{recommendation}}</td></tr>
-            {{/criteria}}
-        </table>
-    </td></tr>
-    {{/posts}}
-</table>
-
-<div class="footer">Raschgroup · Digitale Lösungen mit Substanz · {{post_per_page}} Einträge pro Berichtsseite</div>
+<div class="header"><div class="brand">RASCHGROUP - PWRSTACK / RSO</div><h1>Website analysis report</h1><p>{{site_url}} - Generated {{generated_at}} - Report section {{page_number}} of {{pages_count}}</p></div>
+<table class="summary"><tr><th width="5%">ID</th><th width="27%">Page</th><th width="8%">Type</th><th width="7%">Score</th><th width="9%">Status</th><th width="8%">Critical</th><th width="8%">Optimize</th><th width="9%">Words</th><th width="7%">Images</th><th width="6%">H1</th><th width="6%">H2</th></tr>
+{{#posts}}<tr><td width="5%">{{post_id}}</td><td width="27%" class="post-title">{{post_title}}</td><td width="8%">{{post_type}}</td><td width="7%"><strong>{{premium_score}}</strong></td><td width="9%" class="status status-{{health_class}}">{{health}}</td><td width="8%">{{critical_count}}</td><td width="8%">{{warning_count}}</td><td width="9%">{{post_content_words_count}}</td><td width="7%">{{image_count}}</td><td width="6%">{{post_content_h1_count}}</td><td width="6%">{{post_content_h2_count}}</td></tr>
+<tr><td colspan="11" class="post-heading">Quality criteria - {{post_title}}</td></tr><tr><td colspan="11"><table class="criteria"><tr><th width="14%">Category</th><th width="22%">Criterion</th><th width="12%">Status</th><th width="18%">Measured value</th><th width="34%">Recommendation</th></tr>{{#criteria}}<tr><td width="14%">{{category}}</td><td width="22%"><strong>{{title}}</strong></td><td width="12%" class="status status-{{status_class}}">{{status}}</td><td width="18%">{{value}}</td><td width="34%">{{recommendation}}</td></tr>{{/criteria}}</table></td></tr><tr><td colspan="11" class="spacer"></td></tr>{{/posts}}</table>
+<div class="footer">Raschgroup - Digital solutions with substance - {{post_per_page}} entries per report section</div>

@@ -6,6 +6,95 @@ namespace Raschgroup\SeoSuite;
 final class MetaGeneration
 {
     private const META_KEY = '_rsosesu_meta';
+    private const HISTORY_KEY = '_rsosesu_optimization_history';
+
+    public function preview(int $postId)
+    {
+        $post = $postId ? get_post($postId) : null;
+        if (!$post instanceof \WP_Post || $post->post_status !== 'publish') {
+            return new \WP_Error('invalid_post', 'The requested published post does not exist.', array('status' => 404));
+        }
+        $meta = $this->metaFor($postId);
+        $results = License::getInstance()->generateMetaDocuments(array($this->documentFor($post, true)));
+        if (is_wp_error($results)) {
+            return $results;
+        }
+        $result = is_array($results[0] ?? null) ? $results[0] : array();
+        if (!empty($result['error']) || !is_array($result['metadata'] ?? null)) {
+            return new \WP_Error($this->errorCode($result), 'A metadata suggestion could not be generated for this page.', array('status' => 422));
+        }
+        $current = $this->snapshot($meta);
+        $suggested = array(
+            'description' => sanitize_text_field((string)($result['metadata']['description'] ?? '')),
+            'keywords' => $this->sanitizeKeywords($result['metadata']['keywords'] ?? array()),
+        );
+        return array(
+            'post_id' => $postId,
+            'title' => get_the_title($post),
+            'current' => $current,
+            'suggested' => $suggested,
+            'changed' => array(
+                'description' => $suggested['description'] !== '' && $this->normalized($current['description']) !== $this->normalized($suggested['description']),
+                'keywords' => $suggested['keywords'] !== '' && !$this->keywordSetsEqual($current['keywords'], $suggested['keywords']),
+            ),
+            'missing' => array(
+                'description' => !$this->hasValue($current['description']),
+                'keywords' => !$this->hasValue($current['keywords']),
+            ),
+            'expected_hash' => $this->metadataHash($post, $meta),
+        );
+    }
+
+    public function applySuggestion(int $postId, array $input)
+    {
+        $post = $postId ? get_post($postId) : null;
+        if (!$post instanceof \WP_Post || !current_user_can('edit_post', $postId)) {
+            return new \WP_Error('forbidden', 'You are not allowed to update this page.', array('status' => 403));
+        }
+        $meta = $this->metaFor($postId);
+        $expectedHash = sanitize_text_field((string)($input['expected_hash'] ?? ''));
+        if (!preg_match('/^[a-f0-9]{64}$/', $expectedHash) || !hash_equals($this->metadataHash($post, $meta), $expectedHash)) {
+            return new \WP_Error('metadata_changed', 'The page metadata changed after the suggestion was generated. Review a fresh suggestion.', array('status' => 409));
+        }
+
+        $before = $this->snapshot($meta);
+        $fields = array();
+        if (!empty($input['apply_description'])) {
+            $description = sanitize_text_field((string)($input['description'] ?? ''));
+            if ($description !== '' && $this->normalized($before['description']) !== $this->normalized($description)) {
+                $meta['description'] = $description;
+                $fields[] = 'meta description';
+            }
+        }
+        if (!empty($input['apply_keywords'])) {
+            $keywords = $this->sanitizeKeywords($input['keywords'] ?? '');
+            if ($keywords !== '' && !$this->keywordSetsEqual($before['keywords'], $keywords)) {
+                $meta['keywords'] = $keywords;
+                $fields[] = 'focus keywords';
+            }
+        }
+        if ($fields === array()) {
+            return new \WP_Error('metadata_no_changes', 'Select at least one metadata suggestion that differs from the current value.', array('status' => 422));
+        }
+        update_post_meta($postId, self::META_KEY, $meta);
+        $after = $this->snapshot($meta);
+        $history = get_post_meta($postId, self::HISTORY_KEY, true);
+        $history = is_array($history) ? $history : array();
+        array_unshift($history, array(
+            'action' => 'apply',
+            'applied_at' => current_time('mysql'),
+            'user_id' => get_current_user_id(),
+            'query' => 'Crawler and analysis metadata suggestion',
+            'plan_id' => 'metadata-' . wp_generate_uuid4(),
+            'summary' => 'Applied a reviewed metadata suggestion generated from the page title, headings, taxonomy and content.',
+            'fields' => $fields,
+            'before' => $before,
+            'after' => $after,
+        ));
+        update_post_meta($postId, self::HISTORY_KEY, array_slice($history, 0, 10));
+        RemoteAnalysisAdapter::clearCachedResults($postId);
+        return array('updated' => true, 'fields' => $fields, 'metadata' => $after);
+    }
 
     public function status(): array
     {
@@ -37,25 +126,7 @@ final class MetaGeneration
             $meta = $this->metaFor($post->ID);
             $missingDescription = !$this->hasValue($meta['description'] ?? null);
             $missingKeywords = !$this->hasValue($meta['keywords'] ?? null);
-            $terms = wp_get_post_terms($post->ID, get_object_taxonomies($post->post_type), array('fields' => 'names'));
-            $terms = is_wp_error($terms) ? array() : array_values(array_map('strval', $terms));
-            $rendered = do_blocks((string)$post->post_content);
-            if (trim(wp_strip_all_tags($rendered)) === '') {
-                $rendered = sprintf(
-                    '<article><h1>%s</h1><p>%s</p></article>',
-                    esc_html(get_the_title($post)),
-                    esc_html((string)$post->post_excerpt)
-                );
-            }
-            $documents[] = array(
-                'ref' => (string)$post->ID,
-                'title' => get_the_title($post),
-                'html' => $rendered,
-                'url' => get_permalink($post),
-                'terms' => $terms,
-                'missing_description' => $missingDescription,
-                'missing_keywords' => $missingKeywords,
-            );
+            $documents[] = $this->documentFor($post, false, $missingDescription, $missingKeywords);
             $requested[$post->ID] = true;
         }
 
@@ -87,8 +158,7 @@ final class MetaGeneration
             $meta = $this->metaFor($postId);
             $changed = false;
             if (!$this->hasValue($meta['description'] ?? null)) {
-                $description = sanitize_text_field((string)($result['metadata']['description'] ?? ''));
-                $description = mb_substr(trim($description), 0, 160);
+                $description = trim(sanitize_text_field((string)($result['metadata']['description'] ?? '')));
                 if ($description !== '') {
                     $meta['description'] = $description;
                     $changed = true;
@@ -179,6 +249,63 @@ final class MetaGeneration
     {
         $meta = get_post_meta($postId, self::META_KEY, true);
         return is_array($meta) ? $meta : array();
+    }
+
+    private function documentFor(\WP_Post $post, bool $force = false, bool $missingDescription = false, bool $missingKeywords = false): array
+    {
+        $meta = $this->metaFor($post->ID);
+        $analysisTitle = trim((string)($meta['title'] ?? '')) ?: get_the_title($post);
+        $terms = wp_get_post_terms($post->ID, get_object_taxonomies($post->post_type), array('fields' => 'names'));
+        $terms = is_wp_error($terms) ? array() : array_values(array_map('strval', $terms));
+        $rendered = do_blocks((string)$post->post_content);
+        if (trim(wp_strip_all_tags($rendered)) === '') {
+            $rendered = sprintf('<article><h1>%s</h1><p>%s</p></article>', esc_html(get_the_title($post)), esc_html((string)$post->post_excerpt));
+        }
+        return array(
+            'ref' => (string)$post->ID,
+            'title' => $analysisTitle,
+            'html' => $rendered,
+            'url' => get_permalink($post),
+            'terms' => $terms,
+            'missing_description' => $force || $missingDescription,
+            'missing_keywords' => $force || $missingKeywords,
+        );
+    }
+
+    private function snapshot(array $meta): array
+    {
+        return array(
+            'title' => sanitize_text_field((string)($meta['title'] ?? '')),
+            'description' => sanitize_text_field((string)($meta['description'] ?? '')),
+            'keywords' => sanitize_text_field((string)($meta['keywords'] ?? '')),
+        );
+    }
+
+    private function metadataHash(\WP_Post $post, array $meta): string
+    {
+        return hash('sha256', (string)wp_json_encode(array(
+            'modified' => $post->post_modified_gmt,
+            'description' => (string)($meta['description'] ?? ''),
+            'keywords' => (string)($meta['keywords'] ?? ''),
+        )));
+    }
+
+    private function normalized(string $value): string
+    {
+        return mb_strtolower(trim(preg_replace('/\s+/u', ' ', $value) ?? $value));
+    }
+
+    private function keywordSetsEqual(string $left, string $right): bool
+    {
+        $normalize = function (string $value): array {
+            $items = array_values(array_unique(array_filter(array_map(
+                static fn(string $item): string => mb_strtolower(trim($item)),
+                preg_split('/\s*,\s*/u', $value) ?: array()
+            ))));
+            sort($items);
+            return $items;
+        };
+        return $normalize($left) === $normalize($right);
     }
 
     private function hasValue($value): bool

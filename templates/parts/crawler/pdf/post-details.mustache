@@ -1,267 +1,29 @@
 <style>
-    body { color:#263548; font-family:helvetica, sans-serif; font-size:9px; }
-    .header { background-color:#0f2747; color:#fff; padding:16px; border-top:5px solid #176fd0; }
-    .brand { color:#69b4ff; font-size:8px; font-weight:bold; letter-spacing:1px; }
-    .header h1 { color:#fff; font-size:20px; margin:4px 0; }
-    .header p { color:#d8e5f3; font-size:8px; margin:2px 0; }
-    .summary { margin:12px 0; padding:12px; background-color:#eef5fd; border:1px solid #cfe1f5; }
-    .score { color:#176fd0; font-size:18px; font-weight:bold; }
-    table { border-collapse:collapse; width:100%; }
-
-    table td,
-    table th {
-        border-bottom:1px solid #e3e9f0;
-        padding:6px;
-    }
-
-    table tr:nth-of-type(odd) {
-        background-color:#f8fafc;
-    }
-    table th { background-color:#0f2747; color:#fff; font-weight:bold; }
-    .section-label { color:#0f2747; font-weight:bold; width:24%; }
-    .footer { color:#7a8798; font-size:8px; margin-top:12px; text-align:right; }
+body{color:#263548;font-family:helvetica,sans-serif;font-size:9px;line-height:1.45}table{border-collapse:collapse;width:100%}td,th{vertical-align:top}
+.header{background-color:#0d3152;color:#fff;padding:18px 20px;border-top:5px solid #176fd0}.brand{color:#78c9ff;font-size:8px;font-weight:bold;letter-spacing:1px}.header h1{color:#fff;font-size:21px;line-height:1.2;margin:5px 0 3px}.header p{color:#d5e5f2;font-size:8px;margin:0}
+.score-grid{margin:12px 0 13px}.score-grid td{background-color:#eef6ff;border:1px solid #d1e3f4;padding:9px 10px}.score{color:#176fd0;font-size:18px;font-weight:bold}.label{color:#667b8f;font-size:7px;font-weight:bold;text-transform:uppercase}.value{color:#17324d;font-size:10px;font-weight:bold}
+.section-title{background-color:#eaf3fc;border-left:4px solid #176fd0;color:#0d3152;font-size:11px;font-weight:bold;padding:8px 10px;margin:12px 0 0}
+.facts th{background-color:#f5f8fb;border-bottom:1px solid #dce6ef;color:#52677b;font-size:8px;font-weight:bold;padding:7px 8px;text-align:left;width:27%}.facts td{border-bottom:1px solid #e5ebf1;color:#263548;padding:7px 8px;width:73%}
+.criteria,.data-table{table-layout:fixed}.criteria th{background-color:#0d3152;color:#fff;font-size:7px;font-weight:bold;line-height:1.25;padding:7px 6px;text-align:left}.criteria td{border-bottom:1px solid #dde6ee;color:#31465a;font-size:8px;line-height:1.4;padding:7px 6px}.criteria tr:nth-child(odd) td{background-color:#f8fafc}.status{color:#0d3152;font-weight:bold}.status-critical{background-color:#fdebed!important;color:#a32135}.status-warning{background-color:#fff3dc!important;color:#8a5a0a}.status-good{background-color:#e8f6ef!important;color:#176c4f}.status-info{background-color:#eaf3fc!important;color:#245f91}
+.data-table th{background-color:#f1f5f9;border-bottom:1px solid #d9e3ec;color:#52677b;font-size:7px;font-weight:bold;padding:6px;text-align:left}.data-table td{border-bottom:1px solid #e5ebf1;color:#31465a;font-size:8px;line-height:1.4;padding:6px;word-wrap:break-word}.item{border-bottom:1px solid #e5ebf1;padding:6px 8px}.item strong{color:#0d3152}.muted{color:#75869a}.footer{border-top:1px solid #dbe4ec;color:#7a8798;font-size:7px;margin-top:14px;padding-top:7px;text-align:right}
 </style>
-
-<div class="header">
-    <div class="brand">RASCHGROUP · PWRSTACK / RSO</div>
-    <h1>Website-Detailanalyse</h1>
-    <p>{{site_url}} · Erstellt am {{generated_at}} Uhr</p>
-</div>
-
-<div class="summary"><span class="score">{{premium_score}} / 100</span><br><strong>Status: {{health}}</strong><br>{{critical_count}} kritisch · {{warning_count}} optimieren · {{good_count}} bestanden</div>
-
-<table>
-    <thead>
-        <tr>
-            <th width="24%">Prüfbereich</th>
-            <th width="76%">Ergebnis</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td class="section-label">WordPress-ID</td>
-            <td>{{post_id}}</td>
-        </tr>
-        <tr>
-            <td class="section-label">Seitentitel</td>
-            <td>{{post_title}}</td>
-        </tr>
-        <tr>
-            <td class="section-label">Qualitätsbewertung</td>
-            <td><strong>{{premium_score}} / 100</strong> · {{health}} · {{critical_count}} critical · {{warning_count}} optimize · {{good_count}} passed</td>
-        </tr>
-        <tr>
-            <td class="section-label">Zentrale Qualitätskriterien</td>
-            <td>
-                <table>
-                    <tr><th>Category</th><th>Criterion</th><th>Status</th><th>Value</th><th>Recommendation</th></tr>
-                    {{#criteria}}
-                    <tr><td>{{category}}</td><td>{{title}}</td><td>{{status}}</td><td>{{value}}</td><td>{{recommendation}}</td></tr>
-                    {{/criteria}}
-                </table>
-            </td>
-        </tr>
-
-        <tr>
-            <td>HasDescription</td>
-            <td>{{has_description}}</td>
-        </tr>
-        <tr>
-            <td>HasKeywords</td>
-            <td>{{has_keywords}}</td>
-        </tr>
-        <tr>
-            <td>Keywords</td>
-            {{#is_keywords_array}}
-            <td>{{#keywords}}<span>{{value}}</span><br />
-                <hr>{{/keywords}}
-            </td>
-            {{/is_keywords_array}}
-            {{^is_keywords_array}}
-            <td>{{keywords.value}}</td>
-            {{/is_keywords_array}}
-
-        </tr>
-         <tr>
-            <td>Descriptions</td>
-            {{#is_descriptions_array}}
-            <td>{{#descriptions}}<span>{{value}}</span><br />
-                <hr>{{/descriptions}}
-            </td>
-            {{/is_descriptions_array}}
-            {{^is_descriptions_array}}
-            <td>{{descriptions.value}}</td>
-            {{/is_descriptions_array}}
-
-        </tr>
-
-        <tr>
-            <td>KeywordsUsageInContent</td>
-            <td>{{#keywords_usage_in_content}}<span><strong>Keyword:</strong> {{keyword}} | <strong>Usage:</strong>
-                    {{#is_used}} true {{/is_used}} {{^is_used}} false {{/is_used}}</span><br>
-                <hr>{{/keywords_usage_in_content}}{{^keywords_usage_in_content}}No Usage{{/keywords_usage_in_content}}
-            </td>
-        </tr>
-
-        <tr>
-            <td>ContentLength</td>
-            <td>{{content_length}}</td>
-        </tr>
-        <tr>
-            <td>ContentWordsCount</td>
-            <td>{{content_words_count}}</td>
-        </tr>
-        <tr>
-            <td>TotalFetchTime</td>
-            <td>{{CURLINFO_TOTAL_TIME}}</td>
-        </tr>
-        <tr>
-            <td>FirstByteTime</td>
-            <td>{{CURLINFO_STARTTRANSFER_TIME}}</td>
-        </tr>
-
-        <tr>
-            <td>RedirectCount</td>
-            <td>{{CURLINFO_REDIRECT_COUNT}}</td>
-        </tr>
-
-        <tr>
-            <td>Permalink</td>
-            <td>{{post_permalink}}</td>
-        </tr>
-
-        <tr>
-            <td>Image</td>
-            <td>
-                <table>
-                    <tr>
-                        <th>Src</th>
-                        <th>Title</th>
-                        <th>Size</th>
-                        <th>Type</th>
-                    </tr>
-                    {{#images}}
-                    <tr>
-                        <td>{{src}}</td>
-                        <td>{{title}}</td>
-                        <td>{{size}}</td>
-                        <td>{{type}}</td>
-                    </tr>
-                    {{/images}}
-                </table>
-            </td>
-
-        </tr>
-
-        <tr>
-            <td>Anchor</td>
-            <td>
-                <table>
-
-                    <tr>
-                        <th>
-                            Href
-                        </th>
-                        <th>
-                            Frequent
-                        </th>
-                        <th>
-                            HttpStatus
-                        </th>
-                        <th>
-                            HttpError
-                        </th>
-                    </tr>
-
-                    {{#anchors}}
-                    <tr>
-                        <td>{{href}}</td>
-                        <td>{{frequent}}</td>
-                        <td>{{curlData.http_status}}</td>
-                        <td>{{curlData.curl_error}}</td>
-
-                    </tr>
-                    {{/anchors}}
-
-                </table>
-            </td>
-
-        </tr>
-
-        <tr>
-            <td>Meta</td>
-            <td>{{#metas}}<span><strong>Name:</strong> {{name}} | <strong>Content:</strong> {{content}} |
-                    <strong>Property:</strong> {{property}}</span><br>
-                <hr>{{/metas}}
-            </td>
-        </tr>
-
-        <tr>
-            <td>H1</td>
-            <td>{{#h1}}<span>{{.}}</span><br />
-                <hr>{{/h1}}
-            </td>
-        </tr>
-
-        <tr>
-            <td>H2</td>
-            <td>{{#h2}}<span>{{.}}</span><br />
-                <hr>{{/h2}}
-            </td>
-        </tr>
-
-        <tr>
-            <td>H3</td>
-            <td>{{#h3}}<span>{{.}}</span><br />
-                <hr>{{/h3}}
-            </td>
-        </tr>
-        <tr>
-            <td>H4</td>
-            <td>{{#h4}}<span>{{.}}</span><br />
-                <hr>{{/h4}}
-            </td>
-        </tr>
-        <tr>
-            <td>H5</td>
-            <td>{{#h5}}<span>{{.}}</span><br />
-                <hr>{{/h5}}
-            </td>
-        </tr>
-        <tr>
-            <td>H6</td>
-            <td>{{#h6}}<span>{{.}}</span><br />
-                <hr>{{/h6}}
-            </td>
-        </tr>
-        <tr>
-            <td>Link</td>
-            <td>{{#links}}<span><strong>Href:</strong> {{href}} | <strong>Rel:</strong> {{rel}} |
-                    <strong>HrefLang:</strong> {{hreflang}}</span><br>
-                <hr>{{/links}}
-            </td>
-        </tr>
-
-        <tr>
-            <td>Video</td>
-            <td>{{#videos}}<span><strong>Poster:</strong> {{poster}} | <strong>Description:</strong> {{description}} |
-                    <strong>Title:</strong> {{title}}{{#videoSrc}}<span><strong>Src:</strong> {{src}} |
-                        <strong>Type:</strong> {{type}}</span><br />{{/videoSrc}}</span><br>
-                <hr>{{/videos}}
-            </td>
-        </tr>
-
-        <tr>
-            <td>Script</td>
-            <td>{{#scripts}}<span><strong>Async:</strong> {{async}} | <strong>Crossorigin:</strong> {{crossorigin}} |
-                    <strong>Defer:</strong> {{defer}} | <strong>Integrity:</strong> {{integrity}} |
-                    <strong>Nomodule:</strong> {{nomodule}} | <strong>Referrerpolicy:</strong> {{referrerpolicy}} |
-                    <strong>Src:</strong> {{src}} | <strong>Type:</strong> {{type}} | <strong>Content:</strong>
-                    {{content}} </span><br>
-                    <a href="{{details_page}}" >More details</a>
-                <hr>{{/scripts}}
-            </td>
-        </tr>
-    </tbody>
-</table>
-<div class="footer">Raschgroup · Digitale Lösungen mit Substanz · Automatisierte technische Ersteinschätzung</div>
+<div class="header"><div class="brand">RASCHGROUP - PWRSTACK / RSO</div><h1>Website detail analysis</h1><p>{{site_url}} - Generated {{generated_at}}</p></div>
+<table class="score-grid"><tr><td width="25%"><span class="label">SEO score</span><br><span class="score">{{premium_score}} / 100</span></td><td width="25%" class="status-{{health_class}}"><span class="label">Status</span><br><span class="value">{{health}}</span></td><td width="25%"><span class="label">Critical</span><br><span class="value">{{critical_count}}</span></td><td width="25%"><span class="label">Optimize / passed</span><br><span class="value">{{warning_count}} / {{good_count}}</span></td></tr></table>
+<div class="section-title">Page overview</div>
+<table class="facts"><tr><th>WordPress ID</th><td>{{post_id}}</td></tr><tr><th>Page title</th><td><strong>{{post_title}}</strong></td></tr><tr><th>Permalink</th><td>{{post_permalink}}</td></tr><tr><th>Meta description</th><td>{{has_description}}</td></tr><tr><th>Focus keywords</th><td>{{has_keywords}}</td></tr><tr><th>Content</th><td>{{content_words_count}} words - {{content_length}} characters</td></tr><tr><th>Loading</th><td>Total {{CURLINFO_TOTAL_TIME}} s - First byte {{CURLINFO_STARTTRANSFER_TIME}} s - Redirects {{CURLINFO_REDIRECT_COUNT}}</td></tr></table>
+<div class="section-title">Quality criteria</div>
+<table class="criteria"><tr><th width="14%">Category</th><th width="22%">Criterion</th><th width="12%">Status</th><th width="18%">Measured value</th><th width="34%">Recommendation</th></tr>{{#criteria}}<tr><td width="14%">{{category}}</td><td width="22%"><strong>{{title}}</strong></td><td width="12%" class="status status-{{status_class}}">{{status}}</td><td width="18%">{{value}}</td><td width="34%">{{recommendation}}</td></tr>{{/criteria}}</table>
+<div class="section-title">Search metadata</div>
+<table class="facts"><tr><th>Keywords</th>{{#is_keywords_array}}<td>{{#keywords}}<div class="item">{{value}}</div>{{/keywords}}</td>{{/is_keywords_array}}{{^is_keywords_array}}<td>{{keywords.value}}</td>{{/is_keywords_array}}</tr><tr><th>Descriptions</th>{{#is_descriptions_array}}<td>{{#descriptions}}<div class="item">{{value}}</div>{{/descriptions}}</td>{{/is_descriptions_array}}{{^is_descriptions_array}}<td>{{descriptions.value}}</td>{{/is_descriptions_array}}</tr><tr><th>Keyword usage</th><td>{{#keywords_usage_in_content}}<div class="item"><strong>{{keyword}}</strong> - {{#is_used}}used{{/is_used}}{{^is_used}}not used{{/is_used}}</div>{{/keywords_usage_in_content}}{{^keywords_usage_in_content}}No usage data{{/keywords_usage_in_content}}</td></tr></table>
+<div class="section-title">Images</div>
+<table class="data-table"><tr><th width="48%">Source</th><th width="22%">Title</th><th width="15%">Size</th><th width="15%">Type</th></tr>{{#images}}<tr><td width="48%">{{src}}</td><td width="22%">{{title}}</td><td width="15%">{{size}}</td><td width="15%">{{type}}</td></tr>{{/images}}{{^images}}<tr><td colspan="4" class="muted">No images found.</td></tr>{{/images}}</table>
+<div class="section-title">Links and anchors</div>
+<table class="data-table"><tr><th width="52%">Anchor URL</th><th width="16%">Frequency</th><th width="14%">HTTP</th><th width="18%">Error</th></tr>{{#anchors}}<tr><td width="52%">{{href}}</td><td width="16%">{{frequent}}</td><td width="14%">{{curlData.http_status}}</td><td width="18%">{{curlData.curl_error}}</td></tr>{{/anchors}}{{^anchors}}<tr><td colspan="4" class="muted">No anchors found.</td></tr>{{/anchors}}</table>
+<table class="facts"><tr><th>Links</th><td>{{#links}}<div class="item"><strong>{{href}}</strong><br><span class="muted">Rel: {{rel}} - Hreflang: {{hreflang}}</span></div>{{/links}}{{^links}}No links found.{{/links}}</td></tr></table>
+<div class="section-title">Document structure</div>
+<table class="facts"><tr><th>H1</th><td>{{#h1}}<div class="item">{{.}}</div>{{/h1}}{{^h1}}No H1 found.{{/h1}}</td></tr><tr><th>H2</th><td>{{#h2}}<div class="item">{{.}}</div>{{/h2}}{{^h2}}No H2 found.{{/h2}}</td></tr><tr><th>H3</th><td>{{#h3}}<div class="item">{{.}}</div>{{/h3}}{{^h3}}No H3 found.{{/h3}}</td></tr><tr><th>H4</th><td>{{#h4}}<div class="item">{{.}}</div>{{/h4}}{{^h4}}No H4 found.{{/h4}}</td></tr><tr><th>H5</th><td>{{#h5}}<div class="item">{{.}}</div>{{/h5}}{{^h5}}No H5 found.{{/h5}}</td></tr><tr><th>H6</th><td>{{#h6}}<div class="item">{{.}}</div>{{/h6}}{{^h6}}No H6 found.{{/h6}}</td></tr></table>
+<div class="section-title">Meta tags</div>
+<table class="data-table"><tr><th width="18%">Name</th><th width="57%">Content</th><th width="25%">Property</th></tr>{{#metas}}<tr><td width="18%">{{name}}</td><td width="57%">{{content}}</td><td width="25%">{{property}}</td></tr>{{/metas}}{{^metas}}<tr><td colspan="3" class="muted">No meta tags found.</td></tr>{{/metas}}</table>
+<div class="section-title">Media and scripts</div>
+<table class="facts"><tr><th>Videos</th><td>{{#videos}}<div class="item"><strong>{{title}}</strong><br>{{description}}<br><span class="muted">Poster: {{poster}}</span>{{#videoSrc}}<br>{{src}} - {{type}}{{/videoSrc}}</div>{{/videos}}{{^videos}}No videos found.{{/videos}}</td></tr><tr><th>Scripts</th><td>{{#scripts}}<div class="item"><strong>{{src}}</strong><br><span class="muted">Type: {{type}} - Async: {{async}} - Defer: {{defer}}</span><br>{{content}}</div>{{/scripts}}{{^scripts}}No scripts found.{{/scripts}}</td></tr></table>
+<div class="footer">Raschgroup - Digital solutions with substance - Automated technical assessment</div>

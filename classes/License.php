@@ -610,6 +610,151 @@ class License
         return $data['data']['results'];
     }
 
+    /** Requests a page-aware, reviewable optimization plan from the licensed RSO API. */
+    public function planSearchOpportunity(array $document)
+    {
+        $query = sanitize_text_field((string)($document['query'] ?? ''));
+        $queries = array();
+        foreach (array_slice(array_filter((array)($document['queries'] ?? array()), 'is_array'), 0, 50) as $item) {
+            $itemQuery = sanitize_text_field((string)($item['query'] ?? ''));
+            if ($itemQuery === '' || mb_strlen($itemQuery) > 300) {
+                continue;
+            }
+            $queries[] = array(
+                'query' => $itemQuery,
+                'clicks' => max(0, (float)($item['clicks'] ?? 0)),
+                'impressions' => max(0, (float)($item['impressions'] ?? 0)),
+                'ctr' => max(0, min(1, (float)($item['ctr'] ?? 0))),
+                'position' => max(0, (float)($item['position'] ?? 0)),
+                'active_days' => max(0, absint($item['active_days'] ?? 0)),
+                'page_count' => max(1, absint($item['page_count'] ?? 1)),
+            );
+        }
+        $url = esc_url_raw((string)($document['url'] ?? ''));
+        $html = (string)($document['html'] ?? '');
+        if ($query === '' || $queries === array() || mb_strlen($query) > 300 || $url === '' || $html === '' || strlen($html) > 250000) {
+            return new WP_Error('search_opportunity_invalid', 'The selected Search Console opportunity cannot be analyzed.');
+        }
+
+        $cap = $this->get_or_refresh_cap();
+        if (is_wp_error($cap)) {
+            return $cap;
+        }
+        $body = array(
+            'cap' => $cap,
+            'query' => $query,
+            'queries' => wp_json_encode($queries),
+            'url' => $url,
+            'html' => $html,
+            'current_title' => sanitize_text_field((string)($document['current_title'] ?? '')),
+            'current_description' => sanitize_text_field((string)($document['current_description'] ?? '')),
+            'current_keywords' => sanitize_text_field((string)($document['current_keywords'] ?? '')),
+            'clicks' => max(0, (float)($document['clicks'] ?? 0)),
+            'impressions' => max(0, (float)($document['impressions'] ?? 0)),
+            'ctr' => max(0, min(1, (float)($document['ctr'] ?? 0))),
+            'position' => max(0, (float)($document['position'] ?? 0)),
+            'active_days' => max(0, absint($document['active_days'] ?? 0)),
+            'page_count' => max(1, absint($document['page_count'] ?? 1)),
+        );
+        $response = wp_remote_post(
+            rsosesu_apps_server_url() . 'api/rso/search-opportunity',
+            array('timeout' => 45, 'body' => $body)
+        );
+        if (is_wp_error($response)) {
+            return $response;
+        }
+
+        $status = wp_remote_retrieve_response_code($response);
+        $payload = json_decode(wp_remote_retrieve_body($response), true);
+        $plan = is_array($payload) ? ($payload['data']['plan'] ?? null) : null;
+        if ($status < 200 || $status >= 300 || empty($payload['status']) || !is_array($plan)) {
+            $message = is_array($payload) ? ($payload['error']['message'] ?? 'Search opportunity analysis failed.') : 'Search opportunity analysis failed.';
+            return new WP_Error('search_opportunity_failed', sanitize_text_field((string)$message), array('status' => $status));
+        }
+        return $plan;
+    }
+
+    /** Requests a deterministic, website-wide image optimization plan. */
+    public function planImageOptimization(array $document)
+    {
+        $scope = sanitize_key((string)($document['scope'] ?? 'all'));
+        if (!in_array($scope, array('all', 'high', 'missing_alt', 'large', 'modern_format'), true)) {
+            return new WP_Error('image_plan_scope_invalid', 'Select a valid image-plan scope.');
+        }
+        $placements = array_slice(array_filter((array)($document['placements'] ?? array()), 'is_array'), 0, 250);
+        if ($placements === array()) {
+            return new WP_Error('image_plan_empty', 'The selected report scope contains no image placements.');
+        }
+
+        $validated = array();
+        foreach ($placements as $placement) {
+            $pageUrl = esc_url_raw((string)($placement['page_url'] ?? ''));
+            if (!$pageUrl || !absint($placement['post_id'] ?? 0)) {
+                continue;
+            }
+            $issueCodes = array_values(array_intersect(
+                array('missing_alt', 'dimensions', 'responsive', 'modern_format', 'large', 'lazy_first'),
+                array_map('sanitize_key', (array)($placement['issue_codes'] ?? array()))
+            ));
+            $validated[] = array(
+                'post_id' => absint($placement['post_id']),
+                'image_index' => absint($placement['image_index'] ?? 0),
+                'page_url' => $pageUrl,
+                'page_title' => sanitize_text_field((string)($placement['post_title'] ?? '')),
+                'attachment_id' => absint($placement['attachment_id'] ?? 0),
+                'src' => esc_url_raw((string)($placement['src'] ?? '')),
+                'filename' => sanitize_file_name((string)($placement['filename'] ?? '')),
+                'format' => sanitize_key((string)($placement['format'] ?? '')),
+                'file_size' => max(0, (int)($placement['file_size'] ?? 0)),
+                'width' => absint($placement['width'] ?? 0),
+                'height' => absint($placement['height'] ?? 0),
+                'intrinsic_width' => absint($placement['intrinsic_width'] ?? 0),
+                'intrinsic_height' => absint($placement['intrinsic_height'] ?? 0),
+                'responsive' => !empty($placement['responsive']),
+                'loading' => sanitize_key((string)($placement['loading'] ?? '')),
+                'alt' => sanitize_text_field((string)($placement['alt'] ?? '')),
+                'decorative' => !empty($placement['decorative']),
+                'caption' => sanitize_text_field((string)($placement['caption'] ?? '')),
+                'context' => sanitize_textarea_field((string)($placement['context'] ?? '')),
+                'suggested_alt' => sanitize_text_field((string)($placement['suggested_alt'] ?? '')),
+                'priority' => sanitize_key((string)($placement['priority'] ?? '')),
+                'score' => max(0, min(100, absint($placement['score'] ?? 0))),
+                'issue_codes' => $issueCodes,
+            );
+        }
+        if ($validated === array()) {
+            return new WP_Error('image_plan_empty', 'The selected report scope contains no valid local image placements.');
+        }
+
+        $cap = $this->get_or_refresh_cap();
+        if (is_wp_error($cap)) {
+            return $cap;
+        }
+        $body = array(
+            'cap' => $cap,
+            'site_url' => home_url('/'),
+            'scope' => $scope,
+            'placements' => wp_json_encode($validated),
+            'previous_summary' => wp_json_encode((array)($document['previous_summary'] ?? array())),
+        );
+        $response = wp_remote_post(
+            rsosesu_apps_server_url() . 'api/rso/image-optimization-plan',
+            array('timeout' => 45, 'body' => $body)
+        );
+        if (is_wp_error($response)) {
+            return $response;
+        }
+
+        $status = wp_remote_retrieve_response_code($response);
+        $payload = json_decode(wp_remote_retrieve_body($response), true);
+        $plan = is_array($payload) ? ($payload['data']['plan'] ?? null) : null;
+        if ($status < 200 || $status >= 300 || empty($payload['status']) || !is_array($plan)) {
+            $message = is_array($payload) ? ($payload['error']['message'] ?? 'Image optimization planning failed.') : 'Image optimization planning failed.';
+            return new WP_Error('image_plan_failed', sanitize_text_field((string)$message), array('status' => $status));
+        }
+        return $plan;
+    }
+
     /**
      * Loads the centrally maintained FAQ catalogue without exposing the
      * capability to the browser. A local constant remains the offline fallback.

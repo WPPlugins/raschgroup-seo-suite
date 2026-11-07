@@ -1,31 +1,101 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { Fragment, useState } from "react";
-
+import { useEffect, useId, useRef, useState } from "react";
 
 export default function InfoIcon(props) {
+    const {
+        icon,
+        title,
+        withBubble,
+        onClick,
+        delay,
+        reverse,
+        size,
+        style,
+        className,
+        ariaLabel,
+    } = props;
 
-    const { icon, title, withBubble, onClick, delay,reverse } = props
+    const [tooltipOpen, setTooltipOpen] = useState(false);
+    const closeTimer = useRef(null);
+    const tooltipId = useId();
+    const hasTooltip = typeof title === 'string' && title.trim() !== '';
+    const interactive = Boolean(onClick || hasTooltip);
 
-    const [mountBubble, setMountBubble] = useState(false)
-
-    
-    return <Fragment>
-        <FontAwesomeIcon icon={icon} title={title}  onClick={() => {
-            if (onClick) {
-                onClick()
-            }
-            if (withBubble) {
-                setMountBubble(!mountBubble)
-                setTimeout(() => {
-                    setMountBubble(false)
-                }, delay ?? 5000)
-            }
-        }} />
-        {' '}
-        {withBubble && mountBubble &&
-            <span className="info-bubble bg-info react" style={reverse?{transform: 'translate(-120%)'}:{}} >{title}</span>
+    const clearCloseTimer = () => {
+        if (closeTimer.current) {
+            window.clearTimeout(closeTimer.current);
+            closeTimer.current = null;
         }
+    };
 
-    </Fragment>
+    const showTooltip = (autoClose = false) => {
+        if (!hasTooltip) {
+            return;
+        }
+        clearCloseTimer();
+        setTooltipOpen(true);
+        if (autoClose) {
+            closeTimer.current = window.setTimeout(() => {
+                setTooltipOpen(false);
+                closeTimer.current = null;
+            }, delay ?? 5000);
+        }
+    };
+
+    const hideTooltip = () => {
+        clearCloseTimer();
+        setTooltipOpen(false);
+    };
+
+    const activate = (event) => {
+        if (onClick) {
+            hideTooltip();
+            onClick(event);
+            if (withBubble) {
+                showTooltip(true);
+            }
+            return;
+        }
+        showTooltip(true);
+    };
+
+    useEffect(() => () => {
+        if (closeTimer.current) {
+            window.clearTimeout(closeTimer.current);
+        }
+    }, []);
+
+    return <span
+        className={`rsosesu-info-icon${reverse ? ' rsosesu-info-icon--reverse' : ''}`}
+        role={interactive ? 'button' : undefined}
+        tabIndex={interactive ? 0 : undefined}
+        aria-label={ariaLabel || (interactive ? title : undefined)}
+        aria-describedby={tooltipOpen ? tooltipId : undefined}
+        onMouseEnter={() => showTooltip(false)}
+        onMouseLeave={hideTooltip}
+        onFocus={() => showTooltip(false)}
+        onBlur={hideTooltip}
+        onClick={activate}
+        onKeyDown={(event) => {
+            if (event.key === 'Escape') {
+                hideTooltip();
+            }
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                activate(event);
+            }
+        }}
+    >
+        <FontAwesomeIcon
+            className={className}
+            style={style}
+            icon={icon}
+            size={size}
+            aria-hidden="true"
+        />
+        {hasTooltip && tooltipOpen &&
+            <span id={tooltipId} role="tooltip" className="info-bubble react">{title}</span>
+        }
+    </span>;
 }
 
