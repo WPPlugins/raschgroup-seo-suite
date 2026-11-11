@@ -8,7 +8,6 @@ use Raschgroup\SeoSuite\Helper;
 use DOMDocument;
 use Raschgroup\SeoSuite\Caching;
 
-use XSLTProcessor;
 use Raschgroup\SeoSuite\xml\XmlGenerator;
 use Raschgroup\SeoSuite\CacheItem;
 
@@ -265,12 +264,6 @@ class Sitemap
                             $default_pr_post_type
                         )
                         : $default_pr_post_type);
-                $urlArray['xhtml:a'] = array(
-                    '@attributes' => array('href' => $anchor['href']),
-                    '@value' => $anchor['href'],
-                );
-
-
                 if ($images && !empty($images)) {
                     foreach ($images as $image) {
                         $urlArray['image:image'][] = array(
@@ -333,18 +326,11 @@ class Sitemap
             }
         }
 
-        $url_count = isset($xmlStructureArray['url']) && is_array($xmlStructureArray['url'])
-            ? count($xmlStructureArray['url'])
-            : 0;
         $ordered_structure = array(
             '@attributes' => $xmlStructureArray['@attributes'],
-            'xhtml:div' => array(
-                '@attributes' => array('class' => 'sitemap-summary'),
-                '@value' => self::getSummaryText($url_count, 'URL'),
-            ),
         );
 
-        if ($url_count > 0) {
+        if (isset($xmlStructureArray['url']) && is_array($xmlStructureArray['url']) && $xmlStructureArray['url'] !== array()) {
             $ordered_structure['url'] = $xmlStructureArray['url'];
         }
 
@@ -420,8 +406,6 @@ class Sitemap
         if ($urls && !empty($urls)) {
 
             $urls = array_values($urls)[0];
-            $xmlString .= self::getSummaryString(count($urls), 'URL');
-
             foreach ($urls as $url) {
 
                 $xmlString .= '<url>';
@@ -436,8 +420,6 @@ class Sitemap
                 $xmlString .= self::getLastModString($url['lastmod']);
                 $xmlString .= self::getChangeFrequencyString($url['changefreq']);
                 $xmlString .= self::getPriorityString($url['priority']);
-                $xmlString .= self::getPresentationLinkString($url['loc']);
-
                 if ($images && !empty($images)) {
                     $xmlString .= self::getImageString($images);
                 }
@@ -531,29 +513,6 @@ class Sitemap
         return $xmlString;
     }
 
-    private static function getPresentationLinkString($url)
-    {
-        $escaped_url = htmlspecialchars($url, ENT_QUOTES | ENT_XML1, 'UTF-8');
-
-        return '<xhtml:a href="' . $escaped_url . '">' . $escaped_url . '</xhtml:a>';
-    }
-
-    private static function getSummaryText($count, $item_type)
-    {
-        $count = max(0, (int) $count);
-        $item_type = $item_type === 'sitemap' ? 'sitemap' : 'URL';
-        $plural = $count === 1 ? $item_type : $item_type . 's';
-
-        return 'This ' . ($item_type === 'sitemap' ? 'index' : 'sitemap') . ' contains ' . $count . ' ' . $plural . '.';
-    }
-
-    private static function getSummaryString($count, $item_type)
-    {
-        return '<xhtml:div class="sitemap-summary">'
-            . htmlspecialchars(self::getSummaryText($count, $item_type), ENT_QUOTES | ENT_XML1, 'UTF-8')
-            . '</xhtml:div>';
-    }
-
     public static function getIndexXmlString($posts)
     {
 
@@ -568,7 +527,6 @@ class Sitemap
           xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">';
 
         $sitemap_entries = '';
-        $sitemap_count = 0;
         $url_per_page = max(1, (int) Helper::getOption('sitemap_url_per_page'));
         foreach ($posts as $key => $post) {
             if (!is_array($post) || $post === array()) {
@@ -583,21 +541,16 @@ class Sitemap
                 while ($i <= $pages_count) {
                     $sitemap_url = site_url('sitemap-' . $key . '-' . $i . '.xml');
                     $escaped_sitemap_url = htmlspecialchars($sitemap_url, ENT_QUOTES | ENT_XML1, 'UTF-8');
-                    $sitemap_entries .= '<sitemap><loc>' . $escaped_sitemap_url . '</loc><lastmod>' . wp_date('c') . '</lastmod>';
-                    $sitemap_entries .= self::getPresentationLinkString($sitemap_url) . '</sitemap>';
-                    $sitemap_count++;
+                    $sitemap_entries .= '<sitemap><loc>' . $escaped_sitemap_url . '</loc><lastmod>' . wp_date('c') . '</lastmod></sitemap>';
                     $i++;
                 }
             } else {
                 $sitemap_url = site_url('sitemap-' . $key . '.xml');
                 $escaped_sitemap_url = htmlspecialchars($sitemap_url, ENT_QUOTES | ENT_XML1, 'UTF-8');
-                $sitemap_entries .= '<sitemap><loc>' . $escaped_sitemap_url . '</loc><lastmod>' . wp_date('c') . '</lastmod>';
-                $sitemap_entries .= self::getPresentationLinkString($sitemap_url) . '</sitemap>';
-                $sitemap_count++;
+                $sitemap_entries .= '<sitemap><loc>' . $escaped_sitemap_url . '</loc><lastmod>' . wp_date('c') . '</lastmod></sitemap>';
             }
         }
 
-        $xmlString .= self::getSummaryString($sitemap_count, 'sitemap');
         $xmlString .= $sitemap_entries;
         $xmlString .= '</sitemapindex>';
 
@@ -606,7 +559,7 @@ class Sitemap
 
     private static function getStylesheetUrl()
     {
-        return RSOSESU_PLUGIN_URL . 'sitemap.css';
+        return RSOSESU_PLUGIN_URL . 'sitemap.xsl?ver=' . rawurlencode((string) RSOSESU_PLUGIN_VERSION);
     }
 
     private static function getStylesheetInstruction()
@@ -617,7 +570,7 @@ class Sitemap
             'UTF-8'
         );
 
-        return '<?xml-stylesheet type="text/css" href="' . $stylesheet_url . '"?>';
+        return '<?xml-stylesheet type="text/xsl" href="' . $stylesheet_url . '"?>';
     }
     public static function generateSitemapDynamically($type, $page = 1)
     {
@@ -631,13 +584,8 @@ class Sitemap
 
 
         $filtered_posts = apply_filters('rsosesu-filter_posts_by_options',$posts);
-        $format_setting = Helper::getOption('html_format');
-
         $dom = null;
         $xmlString = null;
-
-
-        $html = $format_setting && class_exists('XSLTProcessor');
 
         $cache = new Caching();
 
@@ -681,7 +629,7 @@ class Sitemap
             }
 
 
-            $xmlStructureArray = self::getXmlStructureArray($permalinks, $type, !$html);
+            $xmlStructureArray = self::getXmlStructureArray($permalinks, $type, true);
 
             $xmlString = self::getXmlString($xmlStructureArray);
         }
@@ -697,25 +645,9 @@ class Sitemap
             $dom->formatOutput = true;
 
 
-            if (!$html) {
-                header('Content-Type: text/xml; charset=utf-8');
-                // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- DOMDocument produces the XML response.
-                echo $dom->saveXML();
-            } else {
-
-                //IF HTML OUTPUT
-
-                $xsl_doc = new DOMDocument();
-                $xsl_doc->load(RSOSESU_PLUGIN_DIR . 'sitemap.xsl');
-
-                $proc = new XSLTProcessor();
-                $proc->importStylesheet($xsl_doc);
-                $output = $proc->transformToDoc($dom);
-
-
-                // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- XSLTProcessor produces the sitemap response.
-                echo $output->saveXML();
-            }
+            header('Content-Type: application/xml; charset=utf-8');
+            // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- DOMDocument produces the XML response.
+            echo $dom->saveXML();
         }
     }
 }

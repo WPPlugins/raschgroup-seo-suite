@@ -592,8 +592,8 @@ class Constants
             'type' => 'sitemap'
         ),
         array(
-            'q' => 'Can I display the sitemap as HTML?',
-            'a' => 'Yes. Enable the HTML sitemap format in the Sitemap settings if XSLTProcessor is available on your server. XML remains the default format for search engines.',
+            'q' => 'Are sitemap URLs clickable in the browser?',
+            'a' => 'Yes. The XML sitemap uses a local browser stylesheet that makes sitemap, page, image and alternate-language URLs clickable. Search engines still receive standards-compliant XML.',
             'link' => 'admin.php?page=rsosesu_settings',
             'type' => 'sitemap'
         ),
@@ -702,7 +702,7 @@ class Constants
         array('q' => 'What is a static sitemap?', 'a' => 'A static sitemap is a generated XML file for review, delivery, or external use. The dynamic sitemap is usually preferable because it always reflects the current eligible content.', 'link' => 'admin.php?page=rsosesu_base', 'type' => 'sitemap'),
         array('q' => 'Which content appears in the sitemap?', 'a' => 'Select the post types to include and exclude categories or individual post IDs in the Sitemap settings. Content disabled through the RSO post meta panel is omitted as well.', 'link' => 'admin.php?page=rsosesu_settings', 'type' => 'sitemap'),
         array('q' => 'Why is the sitemap split into child files?', 'a' => 'Large result sets are divided into child sitemaps so crawlers receive manageable files. The sitemap index links to every generated child sitemap and its pages.', 'link' => 'admin.php?page=rsosesu_settings', 'type' => 'sitemap'),
-        array('q' => 'Can I display the sitemap in a readable format?', 'a' => 'Yes. Enable the HTML or XSL presentation in the Sitemap settings when XSLTProcessor is available. Search engines still receive valid XML data.', 'link' => 'admin.php?page=rsosesu_settings', 'type' => 'sitemap'),
+        array('q' => 'Can I display the sitemap in a readable format?', 'a' => 'Yes. RSO attaches a local presentation stylesheet while keeping the response standards-compliant XML. Search engines receive only supported sitemap elements.', 'link' => 'admin.php?page=rsosesu_settings', 'type' => 'sitemap'),
         array('q' => 'What do sitemap priority and change frequency mean?', 'a' => 'They are optional hints about the relative importance of a URL and its expected update frequency. Configure them by content type; they do not guarantee crawl or ranking behaviour.', 'link' => 'admin.php?page=rsosesu_settings', 'type' => 'sitemap'),
         array('q' => 'How is the sitemap added to robots.txt?', 'a' => 'When the virtual robots.txt integration is enabled, RSO adds the dynamic sitemap URL automatically. Existing custom directives can be retained in the settings.', 'link' => 'admin.php?page=rsosesu_settings', 'type' => 'sitemap'),
 

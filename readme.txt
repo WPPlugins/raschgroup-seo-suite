@@ -3,7 +3,7 @@ Tags: seo, sitemap, schema, robots, crawler
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.4.0
+Stable tag: 1.4.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -215,6 +215,14 @@ Human-readable source and build definitions are included with the plugin. The sh
 
 == Changelog ==
 
+= 1.4.1 =
+
+* Removed unsupported HTML presentation elements from dynamic and static sitemap XML.
+* Ensured sitemap indexes and child sitemaps always return standards-compliant XML to search engines.
+* Added a fully local, responsive XSL browser presentation with clickable sitemap, page, image and alternate-language links.
+* Removed the obsolete HTML sitemap-output switch and clarified the fixed XML format in settings and guidance.
+* Added stylesheet cache versioning and consistent XSL processing instructions for every sitemap generation path.
+
 = 1.4.0 =
 
 * Added guided image SEO reviews with clearer action explanations, optimization previews and reversible changes.
@@ -260,7 +268,7 @@ Human-readable source and build definitions are included with the plugin. The sh
 
 = 1.0.2 =
 
-* Replaced deprecated browser-side XSLT with a local CSS presentation for XML sitemaps.
+* Added a local browser presentation for XML sitemaps.
 * Added clickable URL presentation links while preserving the required sitemap location elements.
 * Restored sitemap and URL totals and fixed scrolling on long sitemap pages.
 * Standardized accessible help tooltips while retaining modals for detailed setup guides.
@@ -278,6 +286,10 @@ Human-readable source and build definitions are included with the plugin. The sh
 * Optional data-only connection to the RSO Analysis API.
 
 == Upgrade Notice ==
+
+= 1.4.1 =
+
+Fixes invalid sitemap tags reported by Google Search Console while retaining a readable, clickable browser presentation.
 
 = 1.4.0 =
 
@@ -297,7 +309,7 @@ Adds an optional Search Console opportunity workflow. The connection remains dis
 
 = 1.0.2 =
 
-Removes browser XSLT deprecation warnings while preserving a readable sitemap presentation and the XML data.
+Improves the browser presentation while preserving standards-compliant sitemap XML.
 
 = 1.0.1 =
 

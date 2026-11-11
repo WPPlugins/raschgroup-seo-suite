@@ -65,9 +65,12 @@ class XmlGenerator
         $xml = Array2XML::createXML($root, $array);
 
         if (is_string($stylesheetUrl) && $stylesheetUrl !== '') {
+            $stylesheetType = preg_match('/\.xsl(?:[?#]|$)/i', $stylesheetUrl) === 1
+                ? 'text/xsl'
+                : 'text/css';
             $stylesheet = $xml->createProcessingInstruction(
                 'xml-stylesheet',
-                'type="text/css" href="' . esc_url_raw($stylesheetUrl) . '"'
+                'type="' . $stylesheetType . '" href="' . esc_url_raw($stylesheetUrl) . '"'
             );
             $xml->insertBefore($stylesheet, $xml->documentElement);
         }

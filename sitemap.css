@@ -47,15 +47,6 @@ sm|urlset::before {
     content: "Raschgroup SEO · URLs";
 }
 
-xhtml|div.sitemap-summary {
-    display: block;
-    margin: 0 0 18px;
-    padding: 0 16px 18px;
-    color: #c7d8e5;
-    border-bottom: 1px solid #24445a;
-    font-size: 17px;
-}
-
 sm|sitemap,
 sm|url {
     display: grid;
@@ -99,32 +90,12 @@ sm|loc {
     font-weight: 650;
 }
 
-sm|sitemap > sm|loc,
-sm|url > sm|loc {
-    display: none;
-}
-
-xhtml|a {
-    display: block;
-    min-width: 0;
-    overflow-wrap: anywhere;
-    color: #64b5f6;
-    font-weight: 650;
-    text-decoration: none;
-}
-
-xhtml|a:hover,
-xhtml|a:focus {
-    color: #a7d8ff;
-    text-decoration: underline;
-}
-
-sm|sitemap > xhtml|a {
+sm|sitemap > sm|loc {
     grid-column: 2;
     grid-row: 1;
 }
 
-sm|url > xhtml|a {
+sm|url > sm|loc {
     grid-column: 1;
     grid-row: 1;
 }
@@ -240,11 +211,6 @@ video|player_loc {
         padding: 22px 18px;
     }
 
-    xhtml|div.sitemap-summary {
-        padding: 0 4px 14px;
-        font-size: 15px;
-    }
-
     sm|sitemap,
     sm|url {
         grid-template-columns: 1fr;
@@ -257,7 +223,6 @@ video|player_loc {
     }
 
     sm|url > sm|loc,
-    sm|url > xhtml|a,
     sm|url > sm|changefreq,
     sm|url > sm|priority,
     sm|url > sm|lastmod {
@@ -266,7 +231,7 @@ video|player_loc {
         text-align: left;
     }
 
-    sm|sitemap > xhtml|a {
+    sm|sitemap > sm|loc {
         grid-column: 1;
         grid-row: auto;
     }

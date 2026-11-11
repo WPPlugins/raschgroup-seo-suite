@@ -10,15 +10,11 @@ const $ = window.jQuery;
 
 export default function Sitemap(props) {
 
-
     let option = useSelector((state) => state.option.option) || {}
     let constants = useSelector((state) => state.constants.constants) || {}
-    let settings = useSelector((state) => state.settings.settings) || {}
-    let formInputs = useSelector((state) => state.form.inputs)
-
     let dispatch = useDispatch()
 
-    const { variableValue, variableBoolean } = useVariable()
+    const { variableValue } = useVariable()
 
     let defaultPostTypes = variableValue(constants.post_types, {})
     let includedPostTypes = variableValue(option.rsosesu_inc_types, [])
@@ -34,9 +30,6 @@ export default function Sitemap(props) {
         postTypeItems.push(<PostTypeItem type={item} key={key} checked={checked} />)
     })
 
-
-    let XSLTProcessor = variableValue(settings.XSLTProcessor)
-    let htmlFormat = variableValue(option.rsosesu_html_format)
 
     let defaultCategories = variableValue(constants.categories, {})
 
@@ -80,33 +73,8 @@ const {isMobile}=useIsMobile()
             <div className="card shadow p-3  bg-white rounded">
                 <div className="card-body">
                     <h5 className="card-title">Sitemap format</h5>
-                    <p className="card-text">The default format is <strong>XML</strong>.</p>
-
-                    {!XSLTProcessor &&
-                        <p>To use HTML formatting for your sitemap, enable XSLTProcessor in your php.ini file.</p>
-                    }
-
-                    <div className="flex-container mb-20 ">
-
-                        <div className="mb-10" >
-                            <input type="checkbox" id="sitemap_format" name="rsosesu_html_format" defaultChecked={variableBoolean(htmlFormat)}
-                                onChange={(event) => {
-                                    let target = $(event.target)
-                                    let name = target.attr('name')
-                                    let checked = target.is(':checked') ? 1 : null
-                                    dispatch(formActions.setInput({
-                                        key: name,
-                                        value: checked
-                                    }))
-
-                                }} />
-                            <label htmlFor="sitemap_format">
-                                HTML
-                            </label>
-                        </div>
-
-
-                    </div>
+                    <p className="card-text"><strong>Standards-compliant XML</strong> is always served to browsers and search engines.</p>
+                    <p>A local stylesheet keeps the XML readable and its sitemap URLs clickable in supported browsers.</p>
 
 
                 </div>

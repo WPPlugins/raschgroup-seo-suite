@@ -81,7 +81,6 @@ class Redirects
         global $wp_query;
         $sitemapType = get_query_var('rash_sitemap');
         $sitemapPage = get_query_var('rash_sitemap_page');
-
         // Fallback for deployments where the web server still uses stale
         // rewrite rules. Requests routed to WordPress must still render.
         if (empty($sitemapType) && $wp_query->is_404) {
