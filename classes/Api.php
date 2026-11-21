@@ -477,8 +477,10 @@ class Api
         }
         return (new MetaGeneration())->applySuggestion($postId, array(
             'expected_hash' => sanitize_text_field((string)$request->get_param('expected_hash')),
+            'apply_title' => rest_sanitize_boolean($request->get_param('apply_title')),
             'apply_description' => rest_sanitize_boolean($request->get_param('apply_description')),
             'apply_keywords' => rest_sanitize_boolean($request->get_param('apply_keywords')),
+            'title' => sanitize_text_field((string)$request->get_param('title')),
             'description' => sanitize_text_field((string)$request->get_param('description')),
             'keywords' => sanitize_text_field((string)$request->get_param('keywords')),
         ));

@@ -24,7 +24,11 @@ final class MetaGeneration
             return new \WP_Error($this->errorCode($result), 'A metadata suggestion could not be generated for this page.', array('status' => 422));
         }
         $current = $this->snapshot($meta);
+        if (!$this->hasValue($current['title'])) {
+            $current['title'] = sanitize_text_field(get_the_title($post));
+        }
         $suggested = array(
+            'title' => sanitize_text_field((string)($result['metadata']['title'] ?? '')),
             'description' => sanitize_text_field((string)($result['metadata']['description'] ?? '')),
             'keywords' => $this->sanitizeKeywords($result['metadata']['keywords'] ?? array()),
         );
@@ -34,10 +38,12 @@ final class MetaGeneration
             'current' => $current,
             'suggested' => $suggested,
             'changed' => array(
+                'title' => $suggested['title'] !== '' && $this->normalized($current['title']) !== $this->normalized($suggested['title']),
                 'description' => $suggested['description'] !== '' && $this->normalized($current['description']) !== $this->normalized($suggested['description']),
                 'keywords' => $suggested['keywords'] !== '' && !$this->keywordSetsEqual($current['keywords'], $suggested['keywords']),
             ),
             'missing' => array(
+                'title' => !$this->hasValue($current['title']),
                 'description' => !$this->hasValue($current['description']),
                 'keywords' => !$this->hasValue($current['keywords']),
             ),
@@ -59,6 +65,13 @@ final class MetaGeneration
 
         $before = $this->snapshot($meta);
         $fields = array();
+        if (!empty($input['apply_title'])) {
+            $title = sanitize_text_field((string)($input['title'] ?? ''));
+            if ($title !== '' && $this->normalized($before['title']) !== $this->normalized($title)) {
+                $meta['title'] = $title;
+                $fields[] = 'SEO title';
+            }
+        }
         if (!empty($input['apply_description'])) {
             $description = sanitize_text_field((string)($input['description'] ?? ''));
             if ($description !== '' && $this->normalized($before['description']) !== $this->normalized($description)) {
@@ -86,7 +99,7 @@ final class MetaGeneration
             'user_id' => get_current_user_id(),
             'query' => 'Crawler and analysis metadata suggestion',
             'plan_id' => 'metadata-' . wp_generate_uuid4(),
-            'summary' => 'Applied a reviewed metadata suggestion generated from the page title, headings, taxonomy and content.',
+            'summary' => 'Applied a reviewed metadata suggestion generated from the page title, headings, taxonomy and meaningful content.',
             'fields' => $fields,
             'before' => $before,
             'after' => $after,
@@ -254,7 +267,6 @@ final class MetaGeneration
     private function documentFor(\WP_Post $post, bool $force = false, bool $missingDescription = false, bool $missingKeywords = false): array
     {
         $meta = $this->metaFor($post->ID);
-        $analysisTitle = trim((string)($meta['title'] ?? '')) ?: get_the_title($post);
         $terms = wp_get_post_terms($post->ID, get_object_taxonomies($post->post_type), array('fields' => 'names'));
         $terms = is_wp_error($terms) ? array() : array_values(array_map('strval', $terms));
         $rendered = do_blocks((string)$post->post_content);
@@ -263,10 +275,14 @@ final class MetaGeneration
         }
         return array(
             'ref' => (string)$post->ID,
-            'title' => $analysisTitle,
+            'title' => get_the_title($post),
+            'current_title' => trim((string)($meta['title'] ?? '')),
+            'current_description' => trim((string)($meta['description'] ?? '')),
+            'current_keywords' => trim((string)($meta['keywords'] ?? '')),
             'html' => $rendered,
             'url' => get_permalink($post),
             'terms' => $terms,
+            'missing_title' => $force,
             'missing_description' => $force || $missingDescription,
             'missing_keywords' => $force || $missingKeywords,
         );
@@ -285,6 +301,7 @@ final class MetaGeneration
     {
         return hash('sha256', (string)wp_json_encode(array(
             'modified' => $post->post_modified_gmt,
+            'title' => (string)($meta['title'] ?? ''),
             'description' => (string)($meta['description'] ?? ''),
             'keywords' => (string)($meta['keywords'] ?? ''),
         )));
@@ -327,7 +344,7 @@ final class MetaGeneration
                 continue;
             }
             $keywords[mb_strtolower($keyword)] = $keyword;
-            if (count($keywords) >= 8) {
+            if (count($keywords) >= 6) {
                 break;
             }
         }

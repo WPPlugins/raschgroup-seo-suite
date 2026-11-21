@@ -278,7 +278,7 @@
     var dialog = document.createElement("dialog");
     dialog.id = "rsosesu-metadata-suggestion-dialog";
     dialog.className = "rsosesu-metadata-dialog";
-    dialog.innerHTML = '<div class="rsosesu-metadata-dialog__panel"><header><div><span>Metadata assistant</span><h2>Review description and keywords</h2></div><button type="button" data-meta-close aria-label="Close"><span class="dashicons dashicons-no-alt"></span></button></header><div class="rsosesu-metadata-dialog__body"><div class="rsosesu-metadata-dialog__loading"><span class="rsosesu-button-spinner"></span> Creating suggestions from the page content …</div></div></div>';
+    dialog.innerHTML = '<div class="rsosesu-metadata-dialog__panel"><header><div><span>Metadata assistant</span><h2>Review SEO metadata</h2></div><button type="button" data-meta-close aria-label="Close"><span class="dashicons dashicons-no-alt"></span></button></header><div class="rsosesu-metadata-dialog__body"><div class="rsosesu-metadata-dialog__loading"><span class="rsosesu-button-spinner"></span> Creating suggestions from the page content …</div></div></div>';
     document.body.appendChild(dialog);
     dialog.querySelector("[data-meta-close]").addEventListener("click", function () { closeMetadataDialog(dialog); });
     dialog.addEventListener("click", function (event) { if (event.target === dialog) closeMetadataDialog(dialog); });
@@ -291,17 +291,19 @@
       var missing = preview.missing || {};
       var body = dialog.querySelector(".rsosesu-metadata-dialog__body");
       body.innerHTML = '<p class="rsosesu-metadata-dialog__intro">The suggestions use the page title, headings, taxonomy and meaningful content terms. Review each value before applying it.</p>' +
-        '<form><article class="rsosesu-metadata-proposal ' + (changed.description ? "has-change" : "is-unchanged") + '"><label><input type="checkbox" name="apply_description" ' + (changed.description && missing.description ? "checked" : "") + ' ' + (!changed.description ? "disabled" : "") + '><strong>Apply meta description</strong>' + (!changed.description ? '<span>No change needed</span>' : "") + '</label><div><section><small>Current</small><p>' + escapeHtml(current.description || "Not set") + '</p>' + descriptionLengthAssessment(current.description) + '</section><section><small>Proposed</small><p>' + escapeHtml(suggested.description || "No reliable suggestion available") + '</p>' + descriptionLengthAssessment(suggested.description) + '</section></div></article>' +
+        '<form><article class="rsosesu-metadata-proposal ' + (changed.title ? "has-change" : "is-unchanged") + '"><label><input type="checkbox" name="apply_title" ' + (changed.title && missing.title ? "checked" : "") + ' ' + (!changed.title ? "disabled" : "") + '><strong>Apply SEO title</strong>' + (!changed.title ? '<span>No change needed</span>' : "") + '</label><div><section><small>Current</small><p>' + escapeHtml(current.title || "Uses the page title") + '</p></section><section><small>Proposed</small><p>' + escapeHtml(suggested.title || "No reliable suggestion available") + '</p></section></div></article>' +
+        '<article class="rsosesu-metadata-proposal ' + (changed.description ? "has-change" : "is-unchanged") + '"><label><input type="checkbox" name="apply_description" ' + (changed.description && missing.description ? "checked" : "") + ' ' + (!changed.description ? "disabled" : "") + '><strong>Apply meta description</strong>' + (!changed.description ? '<span>No change needed</span>' : "") + '</label><div><section><small>Current</small><p>' + escapeHtml(current.description || "Not set") + '</p>' + descriptionLengthAssessment(current.description) + '</section><section><small>Proposed</small><p>' + escapeHtml(suggested.description || "No reliable suggestion available") + '</p>' + descriptionLengthAssessment(suggested.description) + '</section></div></article>' +
         '<article class="rsosesu-metadata-proposal ' + (changed.keywords ? "has-change" : "is-unchanged") + '"><label><input type="checkbox" name="apply_keywords" ' + (changed.keywords && missing.keywords ? "checked" : "") + ' ' + (!changed.keywords ? "disabled" : "") + '><strong>Apply focus keywords</strong>' + (!changed.keywords ? '<span>No change needed</span>' : "") + '</label><div><section><small>Current</small><p>' + escapeHtml(current.keywords || "Not set") + '</p></section><section><small>Proposed</small><p>' + escapeHtml(suggested.keywords || "No reliable suggestion available") + '</p></section></div></article>' +
-        '<footer><button type="button" class="button" data-meta-close-secondary>Cancel</button><button type="submit" class="button button-primary" ' + (!changed.description && !changed.keywords ? "disabled" : "") + '>Apply selected metadata</button></footer></form>';
+        '<footer><button type="button" class="button" data-meta-close-secondary>Cancel</button><button type="submit" class="button button-primary" ' + (!changed.title && !changed.description && !changed.keywords ? "disabled" : "") + '>Apply selected metadata</button></footer></form>';
       body.querySelector("[data-meta-close-secondary]").addEventListener("click", function () { closeMetadataDialog(dialog); });
       body.querySelector("form").addEventListener("submit", function (event) {
         event.preventDefault();
         var form = event.currentTarget;
         var submit = form.querySelector('[type="submit"]');
+        var applyTitle = form.elements.apply_title.checked;
         var applyDescription = form.elements.apply_description.checked;
         var applyKeywords = form.elements.apply_keywords.checked;
-        if (!applyDescription && !applyKeywords) {
+        if (!applyTitle && !applyDescription && !applyKeywords) {
           showToast("Select at least one changed metadata field.", "warning");
           return;
         }
@@ -311,7 +313,8 @@
           method: "POST",
           body: JSON.stringify({
             post_id: Number(postId), expected_hash: preview.expected_hash,
-            apply_description: applyDescription, apply_keywords: applyKeywords,
+            apply_title: applyTitle, apply_description: applyDescription, apply_keywords: applyKeywords,
+            title: suggested.title || "",
             description: suggested.description || "", keywords: suggested.keywords || ""
           })
         }).then(function (result) {

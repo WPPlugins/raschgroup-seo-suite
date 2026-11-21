@@ -3,7 +3,7 @@ Tags: seo, sitemap, schema, robots, crawler
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.4.1
+Stable tag: 1.4.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -215,6 +215,13 @@ Human-readable source and build definitions are included with the plugin. The sh
 
 == Changelog ==
 
+= 1.4.2 =
+
+* Improved page-level Search Console title decisions by preserving strong contextual titles and considering the wider query portfolio.
+* Kept precise existing descriptions when they already match the primary query, and rejected incomplete or generic replacements.
+* Reduced focus-keyword duplication, removed weak generic phrases and required stronger relevance to the analyzed page.
+* Added reviewable SEO-title suggestions to crawler and analysis metadata reviews alongside descriptions and focus keywords.
+
 = 1.4.1 =
 
 * Removed unsupported HTML presentation elements from dynamic and static sitemap XML.
@@ -286,6 +293,10 @@ Human-readable source and build definitions are included with the plugin. The sh
 * Optional data-only connection to the RSO Analysis API.
 
 == Upgrade Notice ==
+
+= 1.4.2 =
+
+Improves SEO-title, meta-description and focus-keyword recommendations in Search Opportunities, crawler and page analysis.
 
 = 1.4.1 =
 
