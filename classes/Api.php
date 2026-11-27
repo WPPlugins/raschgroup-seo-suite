@@ -549,6 +549,16 @@ class Api
         $options['rsosesu_google_indexing_json'] = '';
         unset($options['rsosesu_encryption_iv'], $options['rsosesu_encryption_key']);
 
+        // datetime-local fields do not carry a timezone. Send the saved Unix
+        // timestamp already formatted in the site's configured timezone so
+        // the browser timezone cannot silently shift scheduled jobs.
+        foreach (Constants::CRONJOBS as $cronjob) {
+            $nextRunKey = 'rsosesu_' . $cronjob . '_cronjob_next_run';
+            if (isset($options[$nextRunKey]) && is_numeric($options[$nextRunKey])) {
+                $options[$nextRunKey] = wp_date('Y-m-d\TH:i', (int)$options[$nextRunKey]);
+            }
+        }
+
         $auditUser = $options['rsosesu_last_change']['user'] ?? null;
         if ($auditUser instanceof \WP_User) {
             $options['rsosesu_last_change']['user'] = array(
@@ -732,7 +742,8 @@ class Api
                 $response[$set] = site_url('robots.txt');
             } elseif ($set == 'cronjob_nextrun') {
                 $job = $request->get_param('job');
-                $response[$set] = wp_date('Y-m-d\TH:iO A', wp_next_scheduled('rsosesu_' . $job . '_hook'));
+                $nextRun = wp_next_scheduled('rsosesu_' . $job . '_hook');
+                $response[$set] = $nextRun ? wp_date('Y-m-d\TH:i', $nextRun) : '';
             } elseif ($set == 'sitemap_index') {
                 $response[$set] = site_url('sitemap_index.xml');
             }

@@ -13,8 +13,10 @@ $rsosesuImageHistory = $rsosesuImagePostId ? \Raschgroup\SeoSuite\ImageSeoAudit:
 $rsosesuImageWebpSupported = \Raschgroup\SeoSuite\ImageSeoAudit::supportsWebp();
 $rsosesuImageSiteReport = \Raschgroup\SeoSuite\ImageSeoAudit::getSiteReport();
 $rsosesuImageLicenseState = \Raschgroup\SeoSuite\License::getInstance()->getLicenseState();
+$rsosesuImageLicenseExpiryValue = trim((string)($rsosesuImageLicenseState['license_expires_at'] ?? ''));
+$rsosesuImageLicenseExpiry = \Raschgroup\SeoSuite\License::parseUtcTimestamp($rsosesuImageLicenseExpiryValue);
 $rsosesuImageLicenseActive = ($rsosesuImageLicenseState['license_status'] ?? '') === 'active'
-    && (empty($rsosesuImageLicenseState['license_expires_at']) || strtotime((string)$rsosesuImageLicenseState['license_expires_at']) > time());
+    && ($rsosesuImageLicenseExpiryValue === '' || ($rsosesuImageLicenseExpiry !== null && $rsosesuImageLicenseExpiry > time()));
 // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only lookup of a user-bound plan transient.
 $rsosesuImagePlanToken = isset($_GET['image_plan']) ? sanitize_key(wp_unslash($_GET['image_plan'])) : '';
 $rsosesuImageSitePlan = \Raschgroup\SeoSuite\ImageSeoAudit::getSitePlan($rsosesuImagePlanToken);
@@ -99,7 +101,9 @@ $rsosesuImageFormatBytes = static function (?int $bytes): string {
             <h1>Image SEO</h1>
             <p>Review image accessibility, responsive markup, file size, format and loading behavior before making changes.</p>
         </div>
-        <span class="dashicons dashicons-format-image" aria-hidden="true"></span>
+        <span class="rsosesu-image-seo__hero-icon" aria-hidden="true">
+            <span class="dashicons dashicons-format-image"></span>
+        </span>
     </header>
 
     <?php if ($rsosesuImageStatus !== '' && isset($rsosesuImageNotices[$rsosesuImageStatus])) : ?>
@@ -171,7 +175,7 @@ $rsosesuImageFormatBytes = static function (?int $bytes): string {
             <section class="rsosesu-image-seo__history">
                 <div>
                     <span class="dashicons dashicons-backup" aria-hidden="true"></span>
-                    <div><strong>Latest saved change</strong><p><?php echo esc_html(ucfirst((string)($rsosesuLatestImageChange['operation'] ?? 'update'))); ?> · <?php echo esc_html((string)($rsosesuLatestImageChange['filename'] ?? 'Image')); ?> · <?php echo esc_html((string)($rsosesuLatestImageChange['created_at'] ?? '')); ?></p></div>
+                    <div><strong>Latest saved change</strong><p><?php echo esc_html(ucfirst((string)($rsosesuLatestImageChange['operation'] ?? 'update'))); ?> · <?php echo esc_html((string)($rsosesuLatestImageChange['filename'] ?? 'Image')); ?> · <?php echo esc_html(mysql2date(get_option('date_format') . ' ' . get_option('time_format'), (string)($rsosesuLatestImageChange['created_at'] ?? ''), true)); ?></p></div>
                 </div>
                 <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
                     <input type="hidden" name="action" value="rsosesu_image_seo_undo">
@@ -369,7 +373,7 @@ $rsosesuImageFormatBytes = static function (?int $bytes): string {
             </form>
 
             <section class="rsosesu-image-seo__report">
-                <header><div><span>Local report</span><h2><?php echo esc_html((string)count($rsosesuImageReportRows)); ?> image placements shown</h2></div><p>A higher score means more urgent technical work.<br>Scanned <?php echo esc_html((string)($rsosesuImageSiteReport['scanned_posts'] ?? 0)); ?> published items · <?php echo esc_html((string)($rsosesuImageSiteReport['generated_at'] ?? '')); ?></p></header>
+                <header><div><span>Local report</span><h2><?php echo esc_html((string)count($rsosesuImageReportRows)); ?> image placements shown</h2></div><p>A higher score means more urgent technical work.<br>Scanned <?php echo esc_html((string)($rsosesuImageSiteReport['scanned_posts'] ?? 0)); ?> published items · <?php echo esc_html(mysql2date(get_option('date_format') . ' ' . get_option('time_format'), (string)($rsosesuImageSiteReport['generated_at'] ?? ''), true)); ?></p></header>
                 <?php if ($rsosesuImageReportRows) : ?>
                     <div class="rsosesu-image-seo__report-table-wrap"><table><thead><tr><th>Image and page</th><th>Findings</th><th>File</th><th>Priority</th><th>Review</th></tr></thead><tbody>
                     <?php foreach ($rsosesuImageReportRows as $rsosesuReportRow) : ?>

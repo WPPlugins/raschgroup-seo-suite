@@ -3,7 +3,7 @@ Tags: seo, sitemap, schema, robots, crawler
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.4.2
+Stable tag: 1.4.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -215,6 +215,15 @@ Human-readable source and build definitions are included with the plugin. The sh
 
 == Changelog ==
 
+= 1.4.3 =
+
+* Standardized dashboard, premium-analysis and Image SEO header icons and corrected their responsive layout.
+* Replaced fragile icon-font output on the plugin dashboard with a bundled inline SVG.
+* Corrected scheduled-task date handling to interpret administrator input in the configured WordPress timezone.
+* Normalized license-service expiration values as UTC while displaying dates in the WordPress timezone.
+* Corrected local post-modification timestamps in generated sitemaps and aligned Search Console retention with Google's reporting timezone.
+* Formatted Search Opportunities and Image SEO activity timestamps with the site's date and time settings.
+
 = 1.4.2 =
 
 * Improved page-level Search Console title decisions by preserving strong contextual titles and considering the wider query portfolio.
@@ -293,6 +302,10 @@ Human-readable source and build definitions are included with the plugin. The sh
 * Optional data-only connection to the RSO Analysis API.
 
 == Upgrade Notice ==
+
+= 1.4.3 =
+
+Fixes administration header icons and makes scheduled tasks, license dates, sitemap timestamps and activity times timezone-safe.
 
 = 1.4.2 =
 

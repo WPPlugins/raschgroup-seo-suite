@@ -303,7 +303,26 @@ class Helper
                                     : (is_array($currentSettings) ? ($currentSettings[$key] ?? '') : '');
                             } else {
                                 $submittedValue = $submitted[$key] ?? null;
-                                if (is_bool($value)) {
+                                if (preg_match('/^rsosesu_.+_cronjob_next_run$/', $key)) {
+                                    if (is_numeric($submittedValue)) {
+                                        $nextRunTimestamp = (int)$submittedValue;
+                                    } else {
+                                        $nextRunDate = date_create_immutable(
+                                            sanitize_text_field((string)$submittedValue),
+                                            wp_timezone()
+                                        );
+                                        $nextRunTimestamp = $nextRunDate ? $nextRunDate->getTimestamp() : 0;
+                                    }
+
+                                    if ($nextRunTimestamp <= 0) {
+                                        return new \WP_Error(
+                                            'invalid_cronjob_next_run',
+                                            'The next cronjob run must be a valid date and time in the WordPress timezone.',
+                                            array('status' => 422)
+                                        );
+                                    }
+                                    $new_settings[$key] = $nextRunTimestamp;
+                                } elseif (is_bool($value)) {
                                     $new_settings[$key] = rest_sanitize_boolean($submittedValue);
                                 } elseif (is_int($value)) {
                                     $new_settings[$key] = absint($submittedValue);

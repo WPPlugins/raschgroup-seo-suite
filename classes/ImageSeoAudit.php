@@ -105,8 +105,10 @@ final class ImageSeoAudit
         }
 
         $licenseState = License::getInstance()->getLicenseState();
+        $licenseExpiryValue = trim((string)($licenseState['license_expires_at'] ?? ''));
+        $licenseExpiry = License::parseUtcTimestamp($licenseExpiryValue);
         $licenseActive = ($licenseState['license_status'] ?? '') === 'active'
-            && (empty($licenseState['license_expires_at']) || strtotime((string)$licenseState['license_expires_at']) > time());
+            && ($licenseExpiryValue === '' || ($licenseExpiry !== null && $licenseExpiry > time()));
         if (!$licenseActive) {
             self::redirectSitePlanError('An active RSO service license is required for the website image optimization plan.');
         }

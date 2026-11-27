@@ -982,7 +982,11 @@ final class SearchConsole
     private function purgeOldRows(): void
     {
         global $wpdb;
-        $cutoff = gmdate('Y-m-d', time() - (self::RETENTION_DAYS * DAY_IN_SECONDS));
+        // Search Console report dates are defined in Pacific Time. Retention
+        // must use that same calendar boundary instead of the server date.
+        $cutoff = (new \DateTimeImmutable('today', new \DateTimeZone('America/Los_Angeles')))
+            ->modify('-' . self::RETENTION_DAYS . ' days')
+            ->format('Y-m-d');
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Retention cleanup of the plugin-owned analytics table.
         $wpdb->query($wpdb->prepare('DELETE FROM %i WHERE data_date < %s', self::tableName(), $cutoff));
         if (self::totalsSchemaExists()) {

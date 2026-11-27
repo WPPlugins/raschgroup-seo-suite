@@ -124,6 +124,25 @@ class License
         return is_array($state) ? $state : array();
     }
 
+    /**
+     * License service timestamps are stored as UTC MySQL values. The explicit
+     * timezone keeps comparisons stable when PHP or WordPress uses a different
+     * local timezone; an offset contained in an ISO value still takes priority.
+     */
+    public static function parseUtcTimestamp($value): ?int
+    {
+        $value = trim((string)$value);
+        if ($value === '') {
+            return null;
+        }
+
+        try {
+            return (new \DateTimeImmutable($value, new \DateTimeZone('UTC')))->getTimestamp();
+        } catch (\Exception $exception) {
+            return null;
+        }
+    }
+
     public function activateLicense($token)
     {
         global $wpdb;
@@ -186,6 +205,11 @@ class License
         }
 
         $data = $responseData['data'];
+        $licenseExpiryTimestamp = self::parseUtcTimestamp($data['expires_at'] ?? '');
+        if ($licenseExpiryTimestamp === null) {
+            return new WP_Error('activation_failed', 'Invalid license expiration returned by the license server');
+        }
+        $licenseExpiresAt = gmdate('Y-m-d H:i:s', $licenseExpiryTimestamp);
 
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Writes the plugin-owned license table.
         $updated = $wpdb->update(
@@ -193,7 +217,7 @@ class License
             [
                 'activation_id' => $data['activation_id'],
                 'license_status'     => $data['status'],
-                'license_expires_at' => $data['expires_at'],
+                'license_expires_at' => $licenseExpiresAt,
                 'updated_at' => current_time('mysql')
             ],
             [
@@ -293,12 +317,15 @@ class License
             return false;
         }
 
-        if (!empty($state['license_expires_at']) && strtotime($state['license_expires_at']) <= time()) {
+        $licenseExpiryValue = trim((string)($state['license_expires_at'] ?? ''));
+        $licenseExpiresAt = self::parseUtcTimestamp($licenseExpiryValue);
+        if ($licenseExpiryValue !== '' && ($licenseExpiresAt === null || $licenseExpiresAt <= time())) {
             $this->clear_capability_cache('expired');
             return false;
         }
 
-        return strtotime($state['cap_expires_at']) > (time() + 300);
+        $capExpiresAt = self::parseUtcTimestamp($state['cap_expires_at']);
+        return $capExpiresAt !== null && $capExpiresAt > (time() + 300);
     }
 
     public  function get_or_refresh_cap()

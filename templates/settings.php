@@ -68,7 +68,9 @@ $rsosesuLicenseState = \Raschgroup\SeoSuite\License::getInstance()->getLicenseSt
 
 $rsosesuLicenseStatus = (string)($rsosesuLicenseState['license_status'] ?? 'not activated');
 $rsosesuLicenseExpiresAt = $rsosesuLicenseState['license_expires_at'] ?? null;
-$rsosesuIsLicenseExpired = !empty($rsosesuLicenseExpiresAt) && strtotime($rsosesuLicenseExpiresAt) <= time();
+$rsosesuLicenseExpiresTimestamp = \Raschgroup\SeoSuite\License::parseUtcTimestamp($rsosesuLicenseExpiresAt);
+$rsosesuIsLicenseExpired = !empty($rsosesuLicenseExpiresAt)
+    && ($rsosesuLicenseExpiresTimestamp === null || $rsosesuLicenseExpiresTimestamp <= time());
 if ($rsosesuLicenseStatus === 'active' && $rsosesuIsLicenseExpired) {
     $rsosesuLicenseStatus = 'expired';
 }
@@ -216,10 +218,10 @@ $rsosesuDashboardUrl = 'https://dashboard.raschgroup.com';
             <a href="<?php echo esc_url($rsosesuDashboardUrl); ?>" target="_blank" rel="noopener noreferrer">
                 Open customer dashboard <span aria-hidden="true">&nearr;</span>
             </a>
-            <?php if ($rsosesuLicenseExpiresAt) : ?>
+            <?php if ($rsosesuLicenseExpiresTimestamp !== null) : ?>
                 <div class="rsosesu-license-guide__expiry">
                     <span>Current expiration</span>
-                    <strong><?php echo esc_html(mysql2date(get_option('date_format'), $rsosesuLicenseExpiresAt)); ?></strong>
+                    <strong><?php echo esc_html(wp_date(get_option('date_format'), $rsosesuLicenseExpiresTimestamp)); ?></strong>
                 </div>
             <?php endif; ?>
         </aside>

@@ -182,7 +182,12 @@ class Cronjob
 
         foreach ($cronjobs as $cronjob) {
             $nextRun = Helper::getOption($cronjob . '_cronjob_next_run');
-            $nextRunTimestamp = is_numeric($nextRun) ? (int) $nextRun : strtotime((string) $nextRun);
+            if (is_numeric($nextRun)) {
+                $nextRunTimestamp = (int)$nextRun;
+            } else {
+                $nextRunDate = date_create_immutable((string)$nextRun, wp_timezone());
+                $nextRunTimestamp = $nextRunDate ? $nextRunDate->getTimestamp() : 0;
+            }
             if (!$nextRunTimestamp || $nextRunTimestamp <= time()) {
                 $nextRunTimestamp = RSOSESU_CRONJOB_DEFAULT_NEXT_RUN;
             }

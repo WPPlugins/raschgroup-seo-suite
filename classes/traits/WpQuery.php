@@ -94,6 +94,10 @@ trait WpQuery
             $permalink = $post->permalink;
             $post_id = property_exists($post, 'cat_ID') ? $post->cat_ID : $post->ID;
             $post_modified = $post->post_modified;
+            $postModifiedDate = date_create_immutable((string)$post_modified, wp_timezone());
+            $postModifiedIso = $postModifiedDate
+                ? wp_date('c', $postModifiedDate->getTimestamp())
+                : wp_date('c');
 
             if (!self::hasHypertextProtocol($permalink)) {
                 continue;
@@ -123,7 +127,7 @@ trait WpQuery
                 'rel' => null,
                 'parent' => self::$baseurl,
                 'post_id' => $post_id,
-                'post_modified' => wp_date('c', strtotime($post_modified)),
+                'post_modified' => $postModifiedIso,
                 'post_content' => $post->post_content,
                 'curlData' => $curl,
                 'post_title' => property_exists($post, 'cat_name') ? $post->cat_name : $post->post_title,

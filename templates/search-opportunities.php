@@ -53,8 +53,10 @@ $rsosesuSearchStatusLabel = $rsosesuSearchEnabled
     ? 'Automatic sync active'
     : ($rsosesuSearchConfigured ? 'Manual sync ready' : ($rsosesuSearchVerified ? 'API verified' : 'Not connected'));
 $rsosesuSearchLicenseState = \Raschgroup\SeoSuite\License::getInstance()->getLicenseState();
+$rsosesuSearchLicenseExpiryValue = trim((string)($rsosesuSearchLicenseState['license_expires_at'] ?? ''));
+$rsosesuSearchLicenseExpiry = \Raschgroup\SeoSuite\License::parseUtcTimestamp($rsosesuSearchLicenseExpiryValue);
 $rsosesuSearchLicenseActive = ($rsosesuSearchLicenseState['license_status'] ?? '') === 'active'
-    && (empty($rsosesuSearchLicenseState['license_expires_at']) || strtotime((string)$rsosesuSearchLicenseState['license_expires_at']) > time());
+    && ($rsosesuSearchLicenseExpiryValue === '' || ($rsosesuSearchLicenseExpiry !== null && $rsosesuSearchLicenseExpiry > time()));
 
 $rsosesuSearchSelectedPropertyListed = false;
 foreach ($rsosesuSearchProperties as $rsosesuProperty) {
@@ -302,7 +304,9 @@ $rsosesuSearchPageUrl = static function (int $page, int $days) use ($rsosesuSear
             <span class="dashicons dashicons-update" aria-hidden="true"></span>
             <p>
                 <strong>Last successful synchronization:</strong>
-                <?php echo !empty($rsosesuSearchState['last_success_at']) ? esc_html($rsosesuSearchState['last_success_at']) : 'Not synchronized yet'; ?>
+                <?php echo !empty($rsosesuSearchState['last_success_at'])
+                    ? esc_html(mysql2date(get_option('date_format') . ' ' . get_option('time_format'), (string)$rsosesuSearchState['last_success_at'], true))
+                    : 'Not synchronized yet'; ?>
                 <?php if (!empty($rsosesuSearchState['last_rows'])) : ?>
                     <small><?php echo esc_html(number_format_i18n((int)$rsosesuSearchState['last_rows'])); ?> rows processed</small>
                 <?php endif; ?>
