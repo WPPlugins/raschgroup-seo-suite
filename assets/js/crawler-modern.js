@@ -14,6 +14,12 @@
 
   var state = { rows: [], query: "", type: "all", health: "all", sort: "score-asc", selected: [], visibleIds: [] };
 
+  function t(value) {
+    return window.rsosesuI18n && typeof window.rsosesuI18n.t === "function"
+      ? window.rsosesuI18n.t(String(value == null ? "" : value))
+      : String(value == null ? "" : value);
+  }
+
   function escapeHtml(value) {
     return String(value == null ? "" : value).replace(/[&<>'"]/g, function (char) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#039;", '"': "&quot;" }[char];
@@ -459,11 +465,13 @@
     var keywordCount = Number(status.missing_keywords || 0);
     var text = helper.querySelector(".rsosesu-meta-helper__status");
     var button = helper.querySelector(".rsosesu-meta-generate-all");
-    text.textContent = missing
+    text.textContent = t(missing
       ? missing + " items need help · " + descriptionCount + " descriptions · " + keywordCount + " keyword sets"
-      : "All published posts and pages have a description and keywords.";
+      : "All published posts and pages have a description and keywords.");
     button.disabled = missing === 0;
-    button.innerHTML = missing ? '<span class="dashicons dashicons-update"></span> Complete all' : '<span class="dashicons dashicons-yes-alt"></span> Everything complete';
+    button.innerHTML = missing
+      ? '<span class="dashicons dashicons-update"></span> ' + escapeHtml(t("Complete all"))
+      : '<span class="dashicons dashicons-yes-alt"></span> ' + escapeHtml(t("Everything complete"));
   }
 
   function loadMetaStatus() {

@@ -86,7 +86,46 @@ final class CategorySeo
 
         $fallback = trim(wp_strip_all_tags(strip_shortcodes((string)$term->description)));
         $fallback = preg_replace('/\s+/u', ' ', $fallback) ?? $fallback;
-        return $fallback === '' ? '' : trim(mb_substr($fallback, 0, 160));
+        return $fallback === '' ? '' : self::completeExcerpt($fallback, 160);
+    }
+
+    /**
+     * Prefer a concise sequence of complete sentences. If the opening sentence
+     * alone exceeds the soft target, preserve that sentence rather than saving
+     * a fragment with an invented full stop.
+     */
+    private static function completeExcerpt(string $text, int $targetLength): string
+    {
+        if (mb_strlen($text) <= $targetLength) {
+            return $text;
+        }
+
+        $marker = "\u{E000}";
+        $protected = preg_replace_callback(
+            '/\b(?:z\.\s*b\.|d\.\s*h\.|u\.\s*a\.|e\.g\.|i\.e\.|bzw\.|ca\.|dr\.|prof\.|mr\.|mrs\.|ms\.)/ui',
+            static fn(array $match): string => str_replace('.', $marker, $match[0]),
+            $text
+        ) ?? $text;
+        $sentences = preg_split('/(?<=[.!?])\s+(?=[\p{L}\p{N}])/u', $protected) ?: array($protected);
+        $sentences = array_map(static fn(string $sentence): string => str_replace($marker, '.', $sentence), $sentences);
+        $result = '';
+        foreach ($sentences as $sentence) {
+            $sentence = trim($sentence);
+            if ($sentence === '') {
+                continue;
+            }
+            $candidate = $result === '' ? $sentence : $result . ' ' . $sentence;
+            if (mb_strlen($candidate) > $targetLength) {
+                break;
+            }
+            $result = $candidate;
+        }
+        if ($result !== '') {
+            return $result;
+        }
+
+        $firstSentence = trim((string)($sentences[0] ?? ''));
+        return preg_match('/[.!?]\s*$/u', $firstSentence) ? $firstSentence : '';
     }
 
     private static function customDescription(\WP_Term $term): string

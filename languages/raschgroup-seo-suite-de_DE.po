@@ -1,0 +1,225 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Raschgroup SEO Suite 1.4.4\n"
+"Report-Msgid-Bugs-To: https://raschgroup.com/\n"
+"POT-Creation-Date: 2026-12-09 00:00+0100\n"
+"PO-Revision-Date: 2026-12-09 00:00+0100\n"
+"Last-Translator: Raschgroup\n"
+"Language-Team: Deutsch\n"
+"Language: de_DE\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Domain: raschgroup-seo-suite\n"
+
+#. Plugin Name of the plugin
+#: plugin.php:5
+#: classes/AdminPages.php:281
+#: classes/Init.php:139
+msgid "Raschgroup SEO Suite"
+msgstr "Raschgroup SEO Suite"
+
+#. Plugin URI of the plugin
+#: plugin.php:6
+msgid "https://raschgroup.com/rso/"
+msgstr "https://raschgroup.com/rso/"
+
+#. Description of the plugin
+#: plugin.php:16
+msgid "Technical SEO, XML sitemaps, robots.txt and structured data with optional API-powered analysis."
+msgstr "Technische SEO, XML-Sitemaps, robots.txt und strukturierte Daten mit optionaler API-gestützter Analyse."
+
+#. Author of the plugin
+#: plugin.php:12
+msgid "Raschgroup"
+msgstr "Raschgroup"
+
+#. Author URI of the plugin
+#: plugin.php:13
+msgid "https://raschgroup.com/"
+msgstr "https://raschgroup.com/"
+
+#: classes/AdminPages.php:282
+msgid "Settings"
+msgstr "Einstellungen"
+
+#: classes/AdminPages.php:283
+msgid "Archive SEO"
+msgstr "Archiv-SEO"
+
+#: classes/AdminPages.php:284
+msgid "Crawler"
+msgstr "Crawler"
+
+#: classes/AdminPages.php:285
+msgid "RSO Analysis Service"
+msgstr "RSO-Analysedienst"
+
+#: classes/AdminPages.php:285
+msgid "Analysis Service"
+msgstr "Analysedienst"
+
+#: classes/AdminPages.php:286
+msgid "Search Opportunities"
+msgstr "Suchchancen"
+
+#: classes/AdminPages.php:287
+msgid "Image SEO"
+msgstr "Bilder-SEO"
+
+#: classes/Api.php:300
+#: classes/Api.php:384
+#: classes/RemoteAnalysisAdapter.php:200
+#: classes/RemoteAnalysisAdapter.php:461
+msgid "Homepage"
+msgstr "Startseite"
+
+#: classes/ArchiveSeo.php:24
+msgid "Homepage showing latest posts"
+msgstr "Startseite mit den neuesten Beiträgen"
+
+#. translators: %s is the public post type name.
+#: classes/ArchiveSeo.php:29
+#, php-format
+msgid "%s archive"
+msgstr "%s-Archiv"
+
+#: classes/ArchiveSeo.php:40
+#: classes/ArchiveSeo.php:71
+msgid "You are not allowed to edit archive SEO settings."
+msgstr "Sie dürfen die Archiv-SEO-Einstellungen nicht bearbeiten."
+
+#: classes/ArchiveSeo.php:46
+msgid "RSO Archive SEO"
+msgstr "RSO Archiv-SEO"
+
+#: classes/ArchiveSeo.php:47
+msgid "Set descriptions for archive URLs that do not have a normal page editor. Leave a field empty to omit the RSO meta description."
+msgstr "Legen Sie Beschreibungen für Archiv-URLs fest, die keinen normalen Seiteneditor besitzen. Lassen Sie ein Feld leer, wenn keine RSO-Meta-Beschreibung ausgegeben werden soll."
+
+#: classes/ArchiveSeo.php:49
+msgid "Archive descriptions saved."
+msgstr "Archivbeschreibungen wurden gespeichert."
+
+#: classes/ArchiveSeo.php:62
+msgid "Save descriptions"
+msgstr "Beschreibungen speichern"
+
+#: classes/CategorySeo.php:30
+#: classes/CategorySeo.php:42
+msgid "RSO Meta-Description"
+msgstr "RSO-Meta-Beschreibung"
+
+#: classes/CategorySeo.php:32
+#: classes/CategorySeo.php:45
+msgid "Optional. If empty, RSO uses a short version of the term description."
+msgstr "Optional. Wenn das Feld leer ist, verwendet RSO eine Kurzfassung der Begriffsbeschreibung."
+
+#: classes/CategorySeo.php:47
+msgid "Current fallback:"
+msgstr "Aktueller Rückfallwert:"
+
+#: classes/ImageSeoAudit.php:95
+msgid "You are not allowed to create image optimization plans."
+msgstr "Sie dürfen keine Bildoptimierungspläne erstellen."
+
+#: classes/ImageSeoAudit.php:1253
+msgid "You are not allowed to update this content."
+msgstr "Sie dürfen diesen Inhalt nicht aktualisieren."
+
+#: classes/Init.php:115
+msgid "Raschgroup SEO Suite can connect to the RSO Analysis API after an administrator activates a service license or starts an analysis. Depending on the selected mode, page URLs, titles, rendered page HTML or post content, metadata, links, image and script URLs, response information, an installation identifier, and license account information may be transmitted to api.raschgroup.com for technical SEO analysis. Analysis results are cached in this WordPress installation for up to six hours. Administrators can clear this cache and can choose whether plugin data is removed during uninstall."
+msgstr "Raschgroup SEO Suite kann eine Verbindung zur RSO Analysis API herstellen, nachdem ein Administrator eine Dienstlizenz aktiviert oder eine Analyse startet. Abhängig vom gewählten Modus können Seiten-URLs, Titel, gerendertes Seiten-HTML oder Beitragsinhalte, Metadaten, Links, Bild- und Skript-URLs, Antwortinformationen, eine Installationskennung und Lizenzkontoinformationen zur technischen SEO-Analyse an api.raschgroup.com übertragen werden. Analyseergebnisse werden in dieser WordPress-Installation bis zu sechs Stunden zwischengespeichert. Administratoren können diesen Cache leeren und festlegen, ob Plugin-Daten bei der Deinstallation entfernt werden."
+
+#: classes/Init.php:119
+msgid "Raschgroup privacy policy"
+msgstr "Datenschutzerklärung von Raschgroup"
+
+#: classes/Init.php:124
+msgid "If an administrator explicitly enables Search Console synchronization, the plugin sends the configured property, date range, search type and reporting dimensions directly to the Google Search Console API. Google returns query, page, click, impression and average-position data. These reporting rows are stored locally in this WordPress installation for up to 180 days. The connection is disabled by default and can be disconnected from the Search Opportunities page."
+msgstr "Wenn ein Administrator die Search-Console-Synchronisierung ausdrücklich aktiviert, sendet das Plugin die konfigurierte Property, den Zeitraum, die Suchart und die Berichtsdimensionen direkt an die Google Search Console API. Google liefert Daten zu Suchanfragen, Seiten, Klicks, Impressionen und durchschnittlichen Positionen zurück. Diese Berichtszeilen werden bis zu 180 Tage lokal in dieser WordPress-Installation gespeichert. Die Verbindung ist standardmäßig deaktiviert und kann auf der Seite „Suchchancen“ getrennt werden."
+
+#: classes/Init.php:129
+msgid "When an administrator explicitly requests a licensed optimization plan from a Search Console result, the plugin sends the visible query portfolio for the selected target page, including imported click, impression, CTR and position metrics, together with the target URL, current page title, RSO metadata and page content to the Raschgroup analysis API. The service returns one consolidated, reviewable page optimization plan. Metadata changes are written only after an administrator selects and applies them."
+msgstr "Wenn ein Administrator ausdrücklich einen lizenzierten Optimierungsplan aus einem Search-Console-Ergebnis anfordert, sendet das Plugin das sichtbare Suchanfrage-Portfolio der ausgewählten Zielseite einschließlich importierter Klick-, Impression-, CTR- und Positionswerte zusammen mit Ziel-URL, aktuellem Seitentitel, RSO-Metadaten und Seiteninhalt an die Raschgroup Analysis API. Der Dienst liefert einen zusammengefassten, prüfbaren Seitenoptimierungsplan. Metadatenänderungen werden erst geschrieben, nachdem ein Administrator sie ausgewählt und angewendet hat."
+
+#: classes/Init.php:134
+msgid "When an administrator explicitly requests a licensed website image optimization plan and confirms the transfer, the plugin sends the selected local report rows to the Raschgroup analysis API. These rows can contain page and image URLs, filenames, dimensions, file sizes, formats, loading and responsive-markup status, existing alternative text, captions, nearby page text and technical finding codes. Image files and image pixels are not sent. The service performs rule-based grouping and prioritization without visual image recognition or AI, and returns review-only tasks. No image or page is changed automatically."
+msgstr "Wenn ein Administrator ausdrücklich einen lizenzierten Optimierungsplan für Website-Bilder anfordert und die Übertragung bestätigt, sendet das Plugin die ausgewählten lokalen Berichtszeilen an die Raschgroup Analysis API. Diese Zeilen können Seiten- und Bild-URLs, Dateinamen, Abmessungen, Dateigrößen, Formate, Lade- und Responsive-Markup-Status, vorhandene Alternativtexte, Bildunterschriften, nahe gelegenen Seitentext und technische Befundcodes enthalten. Bilddateien und Bildpixel werden nicht gesendet. Der Dienst gruppiert und priorisiert regelbasiert ohne visuelle Bilderkennung oder KI und liefert ausschließlich zu prüfende Aufgaben zurück. Kein Bild und keine Seite wird automatisch geändert."
+
+#: classes/ReportDownload.php:50
+msgid "You are not allowed to download this report."
+msgstr "Sie dürfen diesen Bericht nicht herunterladen."
+
+#: classes/ReportDownload.php:56
+msgid "Invalid report."
+msgstr "Ungültiger Bericht."
+
+#: classes/ReportDownload.php:62
+msgid "The report is no longer available. Generate it again."
+msgstr "Der Bericht ist nicht mehr verfügbar. Erstellen Sie ihn erneut."
+
+#: classes/ReportDownload.php:76
+msgid "The report could not be read."
+msgstr "Der Bericht konnte nicht gelesen werden."
+
+#: classes/SearchConsole.php:1141
+msgid "You are not allowed to manage Search Console."
+msgstr "Sie dürfen die Search Console nicht verwalten."
+
+#: classes/SearchOpportunityOptimization.php:440
+msgid "You are not allowed to manage search optimization plans."
+msgstr "Sie dürfen Suchoptimierungspläne nicht verwalten."
+
+#: templates/crawler.php:21
+msgid "JavaScript is required to use the crawler."
+msgstr "Für die Verwendung des Crawlers ist JavaScript erforderlich."
+
+#: templates/image-seo.php:5
+msgid "You are not allowed to access Image SEO."
+msgstr "Sie dürfen nicht auf Bilder-SEO zugreifen."
+
+#: templates/post_meta_box.php:12
+msgid "Loading the RSO panel …"
+msgstr "Das RSO-Panel wird geladen …"
+
+#: templates/post_meta_box.php:14
+msgid "JavaScript must be enabled to use the RSO panel."
+msgstr "JavaScript muss aktiviert sein, um das RSO-Panel zu verwenden."
+
+#: templates/premium-analysis.php:5
+msgid "You are not allowed to access this page."
+msgstr "Sie dürfen nicht auf diese Seite zugreifen."
+
+#: templates/premium-analysis.php:13
+msgid "Premium SEO Analysis is loading…"
+msgstr "Die Premium-SEO-Analyse wird geladen …"
+
+#: templates/premium-analysis.php:18
+msgid "JavaScript is required to use Premium SEO Analysis."
+msgstr "Für die Premium-SEO-Analyse ist JavaScript erforderlich."
+
+#: templates/search-opportunities.php:5
+msgid "You are not allowed to access Search Opportunities."
+msgstr "Sie dürfen nicht auf Suchchancen zugreifen."
+
+#: templates/settings.php:6
+msgid "You are not allowed to refresh the license status."
+msgstr "Sie dürfen den Lizenzstatus nicht aktualisieren."
+
+#: templates/settings.php:44
+msgid "You are not allowed to change crawler settings."
+msgstr "Sie dürfen die Crawler-Einstellungen nicht ändern."
+
+#: templates/settings.php:189
+msgid "I understand that activation credentials and, when I request an analysis, the selected website content are transmitted to the RSO service."
+msgstr "Ich verstehe, dass Aktivierungsdaten und bei einer angeforderten Analyse die ausgewählten Website-Inhalte an den RSO-Dienst übertragen werden."
+
+#: templates/settings.php:190
+msgid "Privacy policy"
+msgstr "Datenschutzerklärung"
+
+#: templates/settings.php:192
+msgid "Terms"
+msgstr "Allgemeine Geschäftsbedingungen"

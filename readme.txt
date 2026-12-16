@@ -3,7 +3,7 @@ Tags: seo, sitemap, schema, robots, crawler
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.4.3
+Stable tag: 1.4.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -77,6 +77,8 @@ All executable PHP, JavaScript and CSS used in WordPress is included with the pl
 * Schedule or manually run supported WordPress cron maintenance tasks.
 * Submit eligible URL updates through optional IndexNow and Google Indexing integrations after configuration.
 * Access searchable in-plugin guidance and synchronized FAQ content for current workflows.
+* Use English as the default interface language and automatically load German plugin menus, labels, guidance and dialog text when the current WordPress administration locale is German.
+* Request the matching English or German FAQ catalogue from the RSO service while retaining English as the safe fallback for missing translations.
 * Choose whether plugin settings and locally stored data are retained or deleted during uninstall.
 
 = Optional RSO Analysis service =
@@ -215,6 +217,15 @@ Human-readable source and build definitions are included with the plugin. The sh
 
 == Changelog ==
 
+= 1.4.4 =
+
+* Added automatic English and German administration localization based on the active WordPress locale, with English retained as the default and fallback language.
+* Added bundled WordPress gettext files for German menu labels and a local exact-match translation layer for existing server-rendered and compiled plugin interfaces.
+* Completed German translations across Archive SEO, settings, crawler, analysis, Search Opportunities, Image SEO and post metadata interfaces.
+* Passed the current WordPress locale to the licensed FAQ endpoint so synchronized guidance is returned in the matching language.
+* Added independently managed English and German FAQ content with safe fallback behavior and protection for manually edited translations.
+* Added separate English and German FAQ fields, translation status and language-aware catalogue synchronization to the RSO dashboard workflow.
+
 = 1.4.3 =
 
 * Standardized dashboard, premium-analysis and Image SEO header icons and corrected their responsive layout.
@@ -302,6 +313,10 @@ Human-readable source and build definitions are included with the plugin. The sh
 * Optional data-only connection to the RSO Analysis API.
 
 == Upgrade Notice ==
+
+= 1.4.4 =
+
+Adds automatic German localization and language-aware synchronized FAQs while keeping English as the default fallback.
 
 = 1.4.3 =
 

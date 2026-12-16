@@ -28,10 +28,21 @@ class AdminPages
             if (!$this->shouldLoadAssets($hookSuffix)) {
                 return;
             }
+            $localizationScript = RSOSESU_PLUGIN_DIR . 'assets/js/i18n.js';
+            wp_register_script(
+                'rsosesu-i18n',
+                RSOSESU_PLUGIN_URL . 'assets/js/i18n.js',
+                array(),
+                (string)(filemtime($localizationScript) ?: RSOSESU_PLUGIN_VERSION),
+                true
+            );
+            wp_localize_script('rsosesu-i18n', 'rsosesuI18nData', Localization::scriptData());
+            wp_enqueue_script('rsosesu-i18n');
+
             wp_register_script(
                 'rash-seo-js',
                 RSOSESU_PLUGIN_URL . 'assets/js/dist/bundle.min.js',
-                array('jquery'),
+                array('jquery', 'rsosesu-i18n'),
                 RSOSESU_PLUGIN_VERSION,
                 true
             );
@@ -59,7 +70,7 @@ class AdminPages
                 wp_enqueue_script(
                     'rsosesu-image-seo',
                     RSOSESU_PLUGIN_URL . 'assets/js/image-seo.js',
-                    array(),
+                    array('rsosesu-i18n'),
                     (string)(filemtime($imageSeoScript) ?: RSOSESU_PLUGIN_VERSION),
                     true
                 );
@@ -75,7 +86,7 @@ class AdminPages
                 wp_enqueue_script(
                     'rsosesu-license-form',
                     RSOSESU_PLUGIN_URL . 'assets/js/license-form.js',
-                    array(),
+                    array('rsosesu-i18n'),
                     RSOSESU_PLUGIN_VERSION,
                     true
                 );
@@ -86,7 +97,7 @@ class AdminPages
                 wp_enqueue_script(
                     'rsosesu-search-opportunities',
                     RSOSESU_PLUGIN_URL . 'assets/js/search-opportunities.js',
-                    array(),
+                    array('rsosesu-i18n'),
                     (string)(filemtime($scoreGuideScript) ?: RSOSESU_PLUGIN_VERSION),
                     true
                 );
@@ -120,7 +131,7 @@ class AdminPages
                 wp_enqueue_script(
                     'rsosesu-crawler-modern',
                     RSOSESU_PLUGIN_URL . 'assets/js/crawler-modern.js',
-                    array(),
+                    array('rsosesu-i18n'),
                     (string)(filemtime($crawlerModernScript) ?: RSOSESU_PLUGIN_VERSION),
                     true
                 );
@@ -238,7 +249,7 @@ class AdminPages
                                     wp_register_script(
                                         $pathinfo['filename'],
                                         $app_base_url . 'js/' . $app_js_file,
-                                        array('jquery'),
+                                        array('jquery', 'rsosesu-i18n'),
                                         RSOSESU_PLUGIN_VERSION,
                                         true
                                     );
@@ -267,13 +278,13 @@ class AdminPages
 
     public function register_admin_pages()
     {
-        add_menu_page('Raschgroup SEO Suite', 'RSO', 'manage_options', 'rsosesu_base', array($this, 'getPluginIndexTemplate'), 'dashicons-admin-tools');
-        add_submenu_page('rsosesu_base', 'Settings', 'Settings', 'manage_options', 'rsosesu_settings', array($this, 'getSettingsTemplate'));
-        add_submenu_page('rsosesu_base', 'Archive SEO', 'Archive SEO', 'manage_options', 'rsosesu_archive_seo', array(ArchiveSeo::class, 'renderPage'));
-        add_submenu_page('rsosesu_base', 'Crawler', 'Crawler', 'manage_options', 'rsosesu_crawler', array($this, 'getCrawlerTemplate'));
-        add_submenu_page('rsosesu_base', 'RSO Analysis Service', 'Analysis Service', 'manage_options', 'rsosesu_premium_analysis', array($this, 'getPremiumAnalysisTemplate'));
-        add_submenu_page('rsosesu_base', 'Search Opportunities', 'Search Opportunities', 'manage_options', 'rsosesu_search_opportunities', array($this, 'getSearchOpportunitiesTemplate'));
-        add_submenu_page('rsosesu_base', 'Image SEO', 'Image SEO', 'manage_options', 'rsosesu_image_seo', array($this, 'getImageSeoTemplate'));
+        add_menu_page(__('Raschgroup SEO Suite', 'raschgroup-seo-suite'), 'RSO', 'manage_options', 'rsosesu_base', array($this, 'getPluginIndexTemplate'), 'dashicons-admin-tools');
+        add_submenu_page('rsosesu_base', __('Settings', 'raschgroup-seo-suite'), __('Settings', 'raschgroup-seo-suite'), 'manage_options', 'rsosesu_settings', array($this, 'getSettingsTemplate'));
+        add_submenu_page('rsosesu_base', __('Archive SEO', 'raschgroup-seo-suite'), __('Archive SEO', 'raschgroup-seo-suite'), 'manage_options', 'rsosesu_archive_seo', array(ArchiveSeo::class, 'renderPage'));
+        add_submenu_page('rsosesu_base', __('Crawler', 'raschgroup-seo-suite'), __('Crawler', 'raschgroup-seo-suite'), 'manage_options', 'rsosesu_crawler', array($this, 'getCrawlerTemplate'));
+        add_submenu_page('rsosesu_base', __('RSO Analysis Service', 'raschgroup-seo-suite'), __('Analysis Service', 'raschgroup-seo-suite'), 'manage_options', 'rsosesu_premium_analysis', array($this, 'getPremiumAnalysisTemplate'));
+        add_submenu_page('rsosesu_base', __('Search Opportunities', 'raschgroup-seo-suite'), __('Search Opportunities', 'raschgroup-seo-suite'), 'manage_options', 'rsosesu_search_opportunities', array($this, 'getSearchOpportunitiesTemplate'));
+        add_submenu_page('rsosesu_base', __('Image SEO', 'raschgroup-seo-suite'), __('Image SEO', 'raschgroup-seo-suite'), 'manage_options', 'rsosesu_image_seo', array($this, 'getImageSeoTemplate'));
     }
 
     public function getPluginIndexTemplate()

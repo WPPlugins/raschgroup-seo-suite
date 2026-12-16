@@ -669,6 +669,8 @@ class License
         }
         $body = array(
             'cap' => $cap,
+            'locale' => Localization::locale(),
+            'language' => Localization::language(),
             'query' => $query,
             'queries' => wp_json_encode($queries),
             'url' => $url,
@@ -799,7 +801,10 @@ class License
             rsosesu_apps_server_url() . 'api/rso/faqs',
             array(
                 'timeout' => 10,
-                'body' => array('cap' => $cap),
+                'body' => array(
+                    'cap' => $cap,
+                    'locale' => Localization::locale(),
+                ),
             )
         );
         if (is_wp_error($response)) {

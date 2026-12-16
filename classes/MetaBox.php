@@ -65,7 +65,10 @@ class MetaBox
             $meta_value['keywords'] = sanitize_text_field(wp_unslash($_POST['keywords']));
         }
         if (isset($_POST['title'])) {
-            $meta_value['title'] = mb_substr(sanitize_text_field(wp_unslash($_POST['title'])), 0, 70);
+            // Keep the editor's complete SEO title. Search engines decide how
+            // much of a title to display, and silently cutting the saved value
+            // can remove a qualifying phrase or split a word.
+            $meta_value['title'] = sanitize_text_field(wp_unslash($_POST['title']));
         }
         if (isset($_POST['description'])) {
             $meta_value['description'] = sanitize_textarea_field(wp_unslash($_POST['description']));
