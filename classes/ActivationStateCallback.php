@@ -171,6 +171,8 @@ class ActivationStateCallback
 
         RemoteAnalysisAdapter::clearCachedResults();
         delete_option('rsosesu_options');
+        delete_option('rsosesu_ai_suggestions');
+        delete_option('rsosesu_ai_usage');
         delete_option('rsosesu_rewrite_version');
 
         $sitemapMetaPattern = $wpdb->esc_like('_rsosesu_sitemap_') . '%' . $wpdb->esc_like('_page');

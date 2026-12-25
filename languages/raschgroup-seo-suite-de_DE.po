@@ -1,9 +1,9 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Raschgroup SEO Suite 1.4.4\n"
+"Project-Id-Version: Raschgroup SEO Suite 1.4.6\n"
 "Report-Msgid-Bugs-To: https://raschgroup.com/\n"
-"POT-Creation-Date: 2026-12-09 00:00+0100\n"
-"PO-Revision-Date: 2026-12-09 00:00+0100\n"
+"POT-Creation-Date: 2026-12-25 00:00+0100\n"
+"PO-Revision-Date: 2026-12-25 00:00+0100\n"
 "Last-Translator: Raschgroup\n"
 "Language-Team: Deutsch\n"
 "Language: de_DE\n"
@@ -223,3 +223,23 @@ msgstr "Datenschutzerklärung"
 #: templates/settings.php:192
 msgid "Terms"
 msgstr "Allgemeine Geschäftsbedingungen"
+
+#: classes/AiSuggestions.php
+msgid "You are not allowed to manage AI suggestion settings."
+msgstr "Sie dürfen die Einstellungen für KI-Vorschläge nicht verwalten."
+
+#: classes/Init.php
+msgid "When an administrator optionally enables AI suggestions with their own provider API key, the plugin sends the selected page title, metadata, taxonomy terms, relevant Search Console query metrics and bounded page text directly from this WordPress installation to the configured AI provider. The API key is encrypted locally or can be supplied through wp-config.php. AI suggestions are review-only, are never applied automatically, and fall back to rule-based suggestions when the provider is unavailable."
+msgstr "Wenn ein Administrator optional KI-Vorschläge mit einem eigenen API-Schlüssel aktiviert, sendet das Plugin den ausgewählten Seitentitel, Metadaten, Taxonomiebegriffe, relevante Search-Console-Metriken und begrenzte Seitentexte direkt von dieser WordPress-Installation an den eingerichteten KI-Anbieter. Der API-Schlüssel wird lokal verschlüsselt oder kann über wp-config.php bereitgestellt werden. KI-Vorschläge dienen nur zur Prüfung, werden niemals automatisch angewendet und greifen bei nicht verfügbarem Anbieter auf regelbasierte Vorschläge zurück."
+
+#: templates/settings.php
+msgid "A key is already configured; leave blank to keep it"
+msgstr "Ein Schlüssel ist bereits eingerichtet; zum Beibehalten leer lassen"
+
+#: templates/settings.php
+msgid "Enter your provider API key"
+msgstr "API-Schlüssel Ihres Anbieters eingeben"
+
+#: templates/settings.php
+msgid "No connection test recorded"
+msgstr "Kein Verbindungstest gespeichert"

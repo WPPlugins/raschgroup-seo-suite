@@ -278,7 +278,7 @@
     return '<small class="rsosesu-description-assessment">' + length + ' characters</small>';
   }
 
-  function openMetadataSuggestion(postId, onApplied) {
+  function openMetadataSuggestion(postId, onApplied, forceRefresh) {
     var existing = document.getElementById("rsosesu-metadata-suggestion-dialog");
     if (existing) existing.remove();
     var dialog = document.createElement("dialog");
@@ -290,18 +290,37 @@
     dialog.addEventListener("click", function (event) { if (event.target === dialog) closeMetadataDialog(dialog); });
     if (typeof dialog.showModal === "function") dialog.showModal(); else dialog.setAttribute("open", "open");
 
-    request("meta-generation-preview", { method: "POST", body: JSON.stringify({ post_id: Number(postId) }) }).then(function (preview) {
+    request("meta-generation-preview", { method: "POST", body: JSON.stringify({ post_id: Number(postId), regenerate: Boolean(forceRefresh) }) }).then(function (preview) {
       var current = preview.current || {};
       var suggested = preview.suggested || {};
       var changed = preview.changed || {};
       var missing = preview.missing || {};
+      var alternatives = preview.alternatives || {};
       var body = dialog.querySelector(".rsosesu-metadata-dialog__body");
-      body.innerHTML = '<p class="rsosesu-metadata-dialog__intro">The suggestions use the page title, headings, taxonomy and meaningful content terms. Review each value before applying it.</p>' +
-        '<form><article class="rsosesu-metadata-proposal ' + (changed.title ? "has-change" : "is-unchanged") + '"><label><input type="checkbox" name="apply_title" ' + (changed.title && missing.title ? "checked" : "") + ' ' + (!changed.title ? "disabled" : "") + '><strong>Apply SEO title</strong>' + (!changed.title ? '<span>No change needed</span>' : "") + '</label><div><section><small>Current</small><p>' + escapeHtml(current.title || "Uses the page title") + '</p></section><section><small>Proposed</small><p>' + escapeHtml(suggested.title || "No reliable suggestion available") + '</p></section></div></article>' +
-        '<article class="rsosesu-metadata-proposal ' + (changed.description ? "has-change" : "is-unchanged") + '"><label><input type="checkbox" name="apply_description" ' + (changed.description && missing.description ? "checked" : "") + ' ' + (!changed.description ? "disabled" : "") + '><strong>Apply meta description</strong>' + (!changed.description ? '<span>No change needed</span>' : "") + '</label><div><section><small>Current</small><p>' + escapeHtml(current.description || "Not set") + '</p>' + descriptionLengthAssessment(current.description) + '</section><section><small>Proposed</small><p>' + escapeHtml(suggested.description || "No reliable suggestion available") + '</p>' + descriptionLengthAssessment(suggested.description) + '</section></div></article>' +
-        '<article class="rsosesu-metadata-proposal ' + (changed.keywords ? "has-change" : "is-unchanged") + '"><label><input type="checkbox" name="apply_keywords" ' + (changed.keywords && missing.keywords ? "checked" : "") + ' ' + (!changed.keywords ? "disabled" : "") + '><strong>Apply focus keywords</strong>' + (!changed.keywords ? '<span>No change needed</span>' : "") + '</label><div><section><small>Current</small><p>' + escapeHtml(current.keywords || "Not set") + '</p></section><section><small>Proposed</small><p>' + escapeHtml(suggested.keywords || "No reliable suggestion available") + '</p></section></div></article>' +
-        '<footer><button type="button" class="button" data-meta-close-secondary>Cancel</button><button type="submit" class="button button-primary" ' + (!changed.title && !changed.description && !changed.keywords ? "disabled" : "") + '>Apply selected metadata</button></footer></form>';
+      var suggestionEngine = preview.suggestion_engine === "ai" ? t("AI generated") : t("Rule based");
+      var fallbackMessage = preview.ai_fallback && preview.ai_fallback.message ? " " + escapeHtml(preview.ai_fallback.message) : "";
+      var fallbackNotice = preview.ai_fallback ? '<div class="notice notice-warning inline"><p><strong>AI suggestions are currently unavailable. Rule-based recommendations are shown instead.</strong>' + fallbackMessage + '</p></div>' : "";
+      function variantMarkup(field) {
+        var choices = [suggested[field] || ""].concat(Array.isArray(alternatives[field]) ? alternatives[field] : []).filter(Boolean);
+        if (choices.length < 2) return "";
+        return '<label class="rsosesu-variant-select">Choose variant<select data-meta-variant="' + field + '">' + choices.map(function (choice) { return '<option value="' + escapeHtml(choice) + '">' + escapeHtml(choice) + '</option>'; }).join("") + '</select></label>';
+      }
+      body.innerHTML = fallbackNotice + '<p class="rsosesu-metadata-dialog__intro"><strong>' + suggestionEngine + '.</strong> The suggestions use the page title, headings, taxonomy and meaningful content terms. Review each value before applying it.</p>' +
+        '<form><article class="rsosesu-metadata-proposal ' + (changed.title ? "has-change" : "is-unchanged") + '"><label><input type="checkbox" name="apply_title" ' + (changed.title && missing.title ? "checked" : "") + ' ' + (!changed.title ? "disabled" : "") + '><strong>Apply SEO title</strong>' + (!changed.title ? '<span>No change needed</span>' : "") + '</label><div><section><small>Current</small><p>' + escapeHtml(current.title || "Uses the page title") + '</p></section><section><small>Proposed</small><p data-meta-proposed="title">' + escapeHtml(suggested.title || "No reliable suggestion available") + '</p>' + variantMarkup("title") + '</section></div></article>' +
+        '<article class="rsosesu-metadata-proposal ' + (changed.description ? "has-change" : "is-unchanged") + '"><label><input type="checkbox" name="apply_description" ' + (changed.description && missing.description ? "checked" : "") + ' ' + (!changed.description ? "disabled" : "") + '><strong>Apply meta description</strong>' + (!changed.description ? '<span>No change needed</span>' : "") + '</label><div><section><small>Current</small><p>' + escapeHtml(current.description || "Not set") + '</p>' + descriptionLengthAssessment(current.description) + '</section><section><small>Proposed</small><p data-meta-proposed="description">' + escapeHtml(suggested.description || "No reliable suggestion available") + '</p>' + descriptionLengthAssessment(suggested.description) + variantMarkup("description") + '</section></div></article>' +
+        '<article class="rsosesu-metadata-proposal ' + (changed.keywords ? "has-change" : "is-unchanged") + '"><label><input type="checkbox" name="apply_keywords" ' + (changed.keywords && missing.keywords ? "checked" : "") + ' ' + (!changed.keywords ? "disabled" : "") + '><strong>Apply focus keywords</strong>' + (!changed.keywords ? '<span>No change needed</span>' : "") + '</label><div><section><small>Current</small><p>' + escapeHtml(current.keywords || "Not set") + '</p></section><section><small>Proposed</small><p data-meta-proposed="keywords">' + escapeHtml(suggested.keywords || "No reliable suggestion available") + '</p>' + variantMarkup("keywords") + '</section></div></article>' +
+        '<footer>' + (preview.ai_enabled ? '<button type="button" class="button" data-meta-regenerate>Generate new variants</button>' : '') + '<button type="button" class="button" data-meta-close-secondary>Cancel</button><button type="submit" class="button button-primary" ' + (!changed.title && !changed.description && !changed.keywords ? "disabled" : "") + '>Apply selected metadata</button></footer></form>';
       body.querySelector("[data-meta-close-secondary]").addEventListener("click", function () { closeMetadataDialog(dialog); });
+      var regenerate = body.querySelector("[data-meta-regenerate]");
+      if (regenerate) regenerate.addEventListener("click", function () { closeMetadataDialog(dialog); openMetadataSuggestion(postId, onApplied, true); });
+      body.querySelectorAll("[data-meta-variant]").forEach(function (select) {
+        select.addEventListener("change", function () {
+          var field = select.getAttribute("data-meta-variant");
+          suggested[field] = select.value;
+          var target = body.querySelector('[data-meta-proposed="' + field + '"]');
+          if (target) target.textContent = select.value;
+        });
+      });
       body.querySelector("form").addEventListener("submit", function (event) {
         event.preventDefault();
         var form = event.currentTarget;
@@ -321,7 +340,8 @@
             post_id: Number(postId), expected_hash: preview.expected_hash,
             apply_title: applyTitle, apply_description: applyDescription, apply_keywords: applyKeywords,
             title: suggested.title || "",
-            description: suggested.description || "", keywords: suggested.keywords || ""
+            description: suggested.description || "", keywords: suggested.keywords || "",
+            suggestion_engine: preview.suggestion_engine || "rules"
           })
         }).then(function (result) {
           closeMetadataDialog(dialog);

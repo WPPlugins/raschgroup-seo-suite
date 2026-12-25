@@ -3,7 +3,7 @@ Tags: seo, sitemap, schema, robots, crawler
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.4.4
+Stable tag: 1.4.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -79,6 +79,7 @@ All executable PHP, JavaScript and CSS used in WordPress is included with the pl
 * Access searchable in-plugin guidance and synchronized FAQ content for current workflows.
 * Use English as the default interface language and automatically load German plugin menus, labels, guidance and dialog text when the current WordPress administration locale is German.
 * Request the matching English or German FAQ catalogue from the RSO service while retaining English as the safe fallback for missing translations.
+* Keep rule-based metadata recommendations as the default or optionally refine reviewed suggestions through a directly connected OpenAI, Anthropic or Google Gemini account using an administrator-provided API key.
 * Choose whether plugin settings and locally stored data are retained or deleted during uninstall.
 
 = Optional RSO Analysis service =
@@ -96,6 +97,8 @@ If an administrator explicitly tests or enables Search Console synchronization, 
 When an administrator explicitly requests a licensed optimization plan from a Search Console result, the plugin sends the visible query portfolio associated with the selected target page, including imported clicks, impressions, CTR and average positions, together with the target URL, current page title, RSO metadata and selected page content to the RSO Analysis API. The service weights and consolidates the queries and returns one page-level intent classification, diagnostic set and proposed metadata and content plan. No returned metadata is written until an administrator selects and applies it.
 
 When an administrator explicitly requests a licensed website image optimization plan and confirms the transfer, the plugin sends up to 250 selected local report rows to the RSO Analysis API. A row can include the page and image URL, filename, format, file size, dimensions, loading and responsive-markup status, existing alternative text, caption, nearby page text and technical finding codes. Image files and pixels are not sent. The service uses deterministic rules to group repeated images, identify text inconsistencies and prioritize review tasks. It does not perform visual recognition or AI analysis, and it does not write changes to WordPress.
+
+When an administrator optionally enables AI suggestions and supplies their own provider API key, the plugin connects directly from the WordPress server to the selected provider: OpenAI (`https://api.openai.com/v1/`), Anthropic (`https://api.anthropic.com/v1/`) or Google Gemini (`https://generativelanguage.googleapis.com/v1beta/`). For a requested suggestion it can transmit the selected page title, existing and rule-based metadata, taxonomy terms, bounded page text and, for Search Opportunities, relevant Search Console query metrics. Keys are encrypted separately per provider with the WordPress authentication salt or can be supplied through `RSOSESU_OPENAI_API_KEY`, `RSOSESU_ANTHROPIC_API_KEY` or `RSOSESU_GEMINI_API_KEY` in `wp-config.php`. AI is disabled by default. Provider requests occur only when an administrator opens an individual metadata suggestion, creates an optimization plan or explicitly requests fresh variants. Background scans, Search Console synchronization and bulk metadata completion stay rule based. Suggestions remain review-only, pass local quality checks and automatically fall back to the rule-based result when authentication, quota, configured local usage limits, connectivity or response validation fails. Administrators can set daily request, monthly token and per-request output limits. An optional estimated monthly cost limit uses administrator-supplied input and output prices for the selected model; the provider's own billing controls remain authoritative. Cached responses do not consume another local request. Up to two separately reviewed alternatives can be returned.
 
 Depending on the selected analysis source and operation, the plugin may transmit:
 
@@ -120,6 +123,8 @@ Additional service policies:
 Bing privacy: https://privacy.microsoft.com/privacystatement  
 Yandex privacy: https://yandex.com/legal/confidential/  
 Google privacy: https://policies.google.com/privacy
+OpenAI privacy: https://openai.com/policies/privacy-policy/
+Anthropic privacy: https://www.anthropic.com/legal/privacy
 Google API Terms: https://developers.google.com/terms
 Google API Services User Data Policy: https://developers.google.com/terms/api-services-user-data-policy
 
@@ -217,8 +222,23 @@ Human-readable source and build definitions are included with the plugin. The sh
 
 == Changelog ==
 
-= 1.4.4 =
+= 1.4.6 =
 
+* Removed the internal OpenAI-compatible test provider and its custom endpoint settings from the public release.
+* Increased real AI-generation requests to a 90-second timeout while retaining a short connection test and safe rule-based fallback.
+* Corrected API-key removal and consent withdrawal so both changes are saved and automatically return the suggestion engine to rule-based mode.
+* Improved Gemini metadata-review reliability and retained provider-specific timeout, authentication, quota and model errors.
+* Corrected German source labels in dynamically generated metadata reviews and refined the metadata-dialog close control.
+* Kept background and bulk metadata processing rule based while clearly identifying individually requested AI-generated suggestions.
+
+= 1.4.5 =
+
+* Added optional bring-your-own-key AI refinement for Search Opportunities and crawler metadata reviews while retaining rule-based suggestions as the default and fallback.
+* Added encrypted local API-key storage, wp-config.php key support, model selection, connection testing, explicit transfer consent and visible suggestion-source labels.
+* Added conservative validation that preserves strong existing metadata and rejects incomplete, generic or low-confidence AI replacements.
+* Applied the same conservative quality gate to rule-based results and now omits changes when no reliable improvement is available.
+* Added OpenAI, Anthropic and Google Gemini provider adapters, separate encrypted provider keys, local request and token limits, reviewed variants and explicit regeneration.
+* Restricted AI provider requests to individually requested, reviewable suggestions; background and bulk metadata operations remain rule based and provider failures now display their specific safe error message.
 * Added automatic English and German administration localization based on the active WordPress locale, with English retained as the default and fallback language.
 * Added bundled WordPress gettext files for German menu labels and a local exact-match translation layer for existing server-rendered and compiled plugin interfaces.
 * Completed German translations across Archive SEO, settings, crawler, analysis, Search Opportunities, Image SEO and post metadata interfaces.
@@ -314,9 +334,13 @@ Human-readable source and build definitions are included with the plugin. The sh
 
 == Upgrade Notice ==
 
-= 1.4.4 =
+= 1.4.6 =
 
-Adds automatic German localization and language-aware synchronized FAQs while keeping English as the default fallback.
+Improves optional AI reliability and safety, removes the internal test provider, and corrects key removal, consent withdrawal, German labels and metadata-dialog styling.
+
+= 1.4.5 =
+
+Adds optional provider-backed AI refinements with explicit request controls, conservative fallbacks, German localization and language-aware synchronized FAQs.
 
 = 1.4.3 =
 

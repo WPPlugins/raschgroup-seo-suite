@@ -51,6 +51,7 @@ class Init
         new RemoteAnalysisAdapter();
         new ActivationStateCallback();
         License::getInstance();
+        AiSuggestions::getInstance();
         SearchConsole::getInstance();
         SearchOpportunityOptimization::getInstance();
         new ImageSeoAudit();
@@ -133,6 +134,11 @@ class Init
 
         $content .= '<p>' . esc_html__(
             'When an administrator explicitly requests a licensed website image optimization plan and confirms the transfer, the plugin sends the selected local report rows to the Raschgroup analysis API. These rows can contain page and image URLs, filenames, dimensions, file sizes, formats, loading and responsive-markup status, existing alternative text, captions, nearby page text and technical finding codes. Image files and image pixels are not sent. The service performs rule-based grouping and prioritization without visual image recognition or AI, and returns review-only tasks. No image or page is changed automatically.',
+            'raschgroup-seo-suite'
+        ) . '</p>';
+
+        $content .= '<p>' . esc_html__(
+            'When an administrator optionally enables AI suggestions with their own provider API key, the plugin sends the selected page title, metadata, taxonomy terms, relevant Search Console query metrics and bounded page text directly from this WordPress installation to the configured AI provider. The API key is encrypted locally or can be supplied through wp-config.php. AI suggestions are review-only, are never applied automatically, and fall back to rule-based suggestions when the provider is unavailable.',
             'raschgroup-seo-suite'
         ) . '</p>';
 

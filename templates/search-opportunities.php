@@ -117,6 +117,7 @@ $rsosesuSearchPageUrl = static function (int $page, int $days) use ($rsosesuSear
         $rsosesuPlanHasMetadataChanges = !empty($rsosesuPlanChanges['seo_title']['changed'])
             || !empty($rsosesuPlanChanges['meta_description']['changed'])
             || !empty($rsosesuPlanChanges['keywords']['changed']);
+        $rsosesuSuggestionEngine = ($rsosesuOptimizationPlan['suggestion_engine'] ?? 'rules') === 'ai' ? 'ai' : 'rules';
         ?>
         <section class="rsosesu-optimization-plan" aria-labelledby="rsosesu-optimization-plan-title">
             <div class="rsosesu-optimization-plan__header">
@@ -127,10 +128,28 @@ $rsosesuSearchPageUrl = static function (int $page, int $days) use ($rsosesuSear
                     <p><?php echo esc_html((string)($rsosesuOptimizationPlan['summary'] ?? '')); ?></p>
                 </div>
                 <div class="rsosesu-optimization-plan__badges">
+                    <span><?php echo $rsosesuSuggestionEngine === 'ai' ? 'AI generated' : 'Rule based'; ?></span>
                     <span><?php echo esc_html(ucfirst((string)($rsosesuPlanIntent['primary'] ?? 'informational'))); ?> intent</span>
                     <span><?php echo esc_html(ucfirst((string)($rsosesuOptimizationPlan['confidence'] ?? 'medium'))); ?> confidence</span>
                 </div>
             </div>
+
+            <?php if (!empty($rsosesuOptimizationPlan['ai_fallback'])) : ?>
+                <?php $rsosesuAiFallbackMessage = sanitize_text_field((string)($rsosesuOptimizationPlan['ai_fallback']['message'] ?? '')); ?>
+                <div class="notice inline notice-warning rsosesu-search-notice"><p><strong>AI suggestions are currently unavailable. Rule-based recommendations are shown instead.</strong><?php if ($rsosesuAiFallbackMessage !== '') : ?> <?php echo esc_html($rsosesuAiFallbackMessage); ?><?php endif; ?></p></div>
+            <?php endif; ?>
+
+            <?php if ($rsosesuSuggestionEngine === 'ai' || !empty($rsosesuOptimizationPlan['ai_fallback'])) : ?>
+                <form class="rsosesu-ai-regenerate" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+                    <input type="hidden" name="action" value="rsosesu_search_optimization_generate">
+                    <input type="hidden" name="post_id" value="<?php echo esc_attr((string)absint($rsosesuOptimizationPlan['post_id'] ?? 0)); ?>">
+                    <input type="hidden" name="page_url" value="<?php echo esc_attr((string)($rsosesuOptimizationPlan['url'] ?? '')); ?>">
+                    <input type="hidden" name="days" value="<?php echo esc_attr((string)absint($rsosesuOptimizationPlan['report_days'] ?? 28)); ?>">
+                    <input type="hidden" name="force_refresh" value="1">
+                    <?php wp_nonce_field('rsosesu_search_optimization_generate'); ?>
+                    <button class="button" type="submit"><span class="dashicons dashicons-update" aria-hidden="true"></span>Generate new variants</button>
+                </form>
+            <?php endif; ?>
 
             <?php if ($rsosesuPlanSourceQueries !== array()) : ?>
                 <div class="rsosesu-optimization-query-portfolio">
@@ -173,6 +192,7 @@ $rsosesuSearchPageUrl = static function (int $page, int $days) use ($rsosesuSear
                 ) as $rsosesuApplyName => $rsosesuFieldConfig) :
                     $rsosesuChange = is_array($rsosesuPlanChanges[$rsosesuFieldConfig['field']] ?? null) ? $rsosesuPlanChanges[$rsosesuFieldConfig['field']] : array();
                     $rsosesuChangeIsDifferent = !empty($rsosesuChange['changed']);
+                    $rsosesuChoices = array_values(array_unique(array_filter(array_merge(array((string)($rsosesuChange['suggested'] ?? '')), (array)($rsosesuChange['alternatives'] ?? array())))));
                     $rsosesuDescriptionLengths = array();
                     if ($rsosesuApplyName === 'description') {
                         foreach (array('current', 'suggested') as $rsosesuDescriptionSide) {
@@ -188,7 +208,9 @@ $rsosesuSearchPageUrl = static function (int $page, int $days) use ($rsosesuSear
                         </label>
                         <div class="rsosesu-optimization-change__values">
                             <div><small>Current</small><p><?php echo esc_html((string)($rsosesuChange['current'] ?? 'Not set')); ?></p><?php if (isset($rsosesuDescriptionLengths['current'])) : ?><small class="rsosesu-description-assessment"><?php echo esc_html($rsosesuDescriptionLengths['current'] . ' characters'); ?></small><?php endif; ?></div>
-                            <div><small>Proposed</small><p><?php echo esc_html((string)($rsosesuChange['suggested'] ?? '')); ?></p><?php if (isset($rsosesuDescriptionLengths['suggested'])) : ?><small class="rsosesu-description-assessment"><?php echo esc_html($rsosesuDescriptionLengths['suggested'] . ' characters'); ?></small><?php endif; ?></div>
+                            <div><small>Proposed</small><p><?php echo esc_html((string)($rsosesuChange['suggested'] ?? '') ?: 'No reliable suggestion available'); ?></p><?php if (isset($rsosesuDescriptionLengths['suggested'])) : ?><small class="rsosesu-description-assessment"><?php echo esc_html($rsosesuDescriptionLengths['suggested'] . ' characters'); ?></small><?php endif; ?>
+                                <?php if (count($rsosesuChoices) > 1) : ?><label class="rsosesu-variant-select">Choose variant<select name="selected_<?php echo esc_attr($rsosesuApplyName); ?>"><?php foreach ($rsosesuChoices as $rsosesuChoice) : ?><option value="<?php echo esc_attr($rsosesuChoice); ?>"><?php echo esc_html($rsosesuChoice); ?></option><?php endforeach; ?></select></label><?php else : ?><input type="hidden" name="selected_<?php echo esc_attr($rsosesuApplyName); ?>" value="<?php echo esc_attr((string)($rsosesuChange['suggested'] ?? '')); ?>"><?php endif; ?>
+                            </div>
                         </div>
                         <p class="rsosesu-optimization-change__reason"><?php echo esc_html((string)($rsosesuChange['reason'] ?? '')); ?></p>
                     </article>

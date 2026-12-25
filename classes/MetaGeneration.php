@@ -8,17 +8,19 @@ final class MetaGeneration
     private const META_KEY = '_rsosesu_meta';
     private const HISTORY_KEY = '_rsosesu_optimization_history';
 
-    public function preview(int $postId)
+    public function preview(int $postId, bool $forceRefresh = false)
     {
         $post = $postId ? get_post($postId) : null;
         if (!$post instanceof \WP_Post || $post->post_status !== 'publish') {
             return new \WP_Error('invalid_post', 'The requested published post does not exist.', array('status' => 404));
         }
         $meta = $this->metaFor($postId);
-        $results = License::getInstance()->generateMetaDocuments(array($this->documentFor($post, true)));
+        $documents = array($this->documentFor($post, true));
+        $results = License::getInstance()->generateMetaDocuments($documents);
         if (is_wp_error($results)) {
             return $results;
         }
+        $results = AiSuggestions::getInstance()->refineMetaDocuments($documents, $results, $forceRefresh);
         $result = is_array($results[0] ?? null) ? $results[0] : array();
         if (!empty($result['error']) || !is_array($result['metadata'] ?? null)) {
             return new \WP_Error($this->errorCode($result), 'A metadata suggestion could not be generated for this page.', array('status' => 422));
@@ -37,6 +39,11 @@ final class MetaGeneration
             'title' => get_the_title($post),
             'current' => $current,
             'suggested' => $suggested,
+            'alternatives' => array(
+                'title' => array_values(array_filter(array_map('sanitize_text_field', (array)($result['_alternatives']['title'] ?? array())))),
+                'description' => array_values(array_filter(array_map('sanitize_text_field', (array)($result['_alternatives']['description'] ?? array())))),
+                'keywords' => array_values(array_filter(array_map(array($this, 'sanitizeKeywords'), (array)($result['_alternatives']['keywords'] ?? array())))),
+            ),
             'changed' => array(
                 'title' => $suggested['title'] !== '' && $this->normalized($current['title']) !== $this->normalized($suggested['title']),
                 'description' => $suggested['description'] !== '' && $this->normalized($current['description']) !== $this->normalized($suggested['description']),
@@ -48,6 +55,9 @@ final class MetaGeneration
                 'keywords' => !$this->hasValue($current['keywords']),
             ),
             'expected_hash' => $this->metadataHash($post, $meta),
+            'suggestion_engine' => sanitize_key((string)($result['_suggestion_engine'] ?? 'rules')),
+            'ai_enabled' => AiSuggestions::getInstance()->enabled(),
+            'ai_fallback' => is_array($result['_ai_fallback'] ?? null) ? $result['_ai_fallback'] : null,
         );
     }
 
@@ -100,6 +110,7 @@ final class MetaGeneration
             'query' => 'Crawler and analysis metadata suggestion',
             'plan_id' => 'metadata-' . wp_generate_uuid4(),
             'summary' => 'Applied a reviewed metadata suggestion generated from the page title, headings, taxonomy and meaningful content.',
+            'suggestion_engine' => ($input['suggestion_engine'] ?? '') === 'ai' ? 'ai' : 'rules',
             'fields' => $fields,
             'before' => $before,
             'after' => $after,
@@ -147,6 +158,9 @@ final class MetaGeneration
         if (is_wp_error($results)) {
             return $results;
         }
+        // Bulk completion can continue through several batches after one click.
+        // Keep it deterministic so it never spends multiple provider requests
+        // without an individual preview and review for each page.
 
         $updatedIds = array();
         $failedIds = array();

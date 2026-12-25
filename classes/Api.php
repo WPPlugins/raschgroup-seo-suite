@@ -466,7 +466,7 @@ class Api
         if (!$postId || !current_user_can('edit_post', $postId)) {
             return new \WP_Error('forbidden', 'You are not allowed to review metadata for this page.', array('status' => 403));
         }
-        return (new MetaGeneration())->preview($postId);
+        return (new MetaGeneration())->preview($postId, rest_sanitize_boolean($request->get_param('regenerate')));
     }
 
     public function applyMetadataSuggestion(WP_REST_Request $request)
@@ -483,6 +483,7 @@ class Api
             'title' => sanitize_text_field((string)$request->get_param('title')),
             'description' => sanitize_text_field((string)$request->get_param('description')),
             'keywords' => sanitize_text_field((string)$request->get_param('keywords')),
+            'suggestion_engine' => sanitize_key((string)$request->get_param('suggestion_engine')),
         ));
     }
 

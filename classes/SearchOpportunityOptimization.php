@@ -81,6 +81,15 @@ final class SearchOpportunityOptimization
             $this->redirectWithNotice('error', $result->get_error_message());
         }
 
+        $result = AiSuggestions::getInstance()->refineSearchPlan(array(
+            'query' => $query,
+            'queries' => $queries,
+            'html' => $html,
+            'current_title' => $currentSeoTitle,
+            'current_description' => (string)($meta['description'] ?? ''),
+            'current_keywords' => (string)($meta['keywords'] ?? ''),
+        ), $result, !empty($_POST['force_refresh']));
+
         $plan = $this->validatePlan($result);
         if (is_wp_error($plan)) {
             $this->redirectWithNotice('error', $plan->get_error_message());
@@ -137,7 +146,7 @@ final class SearchOpportunityOptimization
         );
         $applied = array();
         if (!empty($_POST['apply_title']) && $this->changeIsDifferent($changes['seo_title'] ?? array())) {
-            $title = sanitize_text_field((string)($changes['seo_title']['suggested'] ?? ''));
+            $title = $this->selectedApprovedValue($changes['seo_title'] ?? array(), (string)wp_unslash($_POST['selected_title'] ?? ''));
             $title = trim($title);
             if ($title !== '') {
                 $meta['title'] = $title;
@@ -145,14 +154,14 @@ final class SearchOpportunityOptimization
             }
         }
         if (!empty($_POST['apply_description']) && $this->changeIsDifferent($changes['meta_description'] ?? array())) {
-            $description = trim(sanitize_textarea_field((string)($changes['meta_description']['suggested'] ?? '')));
+            $description = $this->selectedApprovedValue($changes['meta_description'] ?? array(), (string)wp_unslash($_POST['selected_description'] ?? ''));
             if ($description !== '') {
                 $meta['description'] = $description;
                 $applied[] = 'meta description';
             }
         }
         if (!empty($_POST['apply_keywords']) && $this->changeIsDifferent($changes['keywords'] ?? array(), true)) {
-            $keywords = $this->sanitizeKeywords((string)($changes['keywords']['suggested'] ?? ''));
+            $keywords = $this->sanitizeKeywords($this->selectedApprovedValue($changes['keywords'] ?? array(), (string)wp_unslash($_POST['selected_keywords'] ?? '')));
             if ($keywords !== '') {
                 $meta['keywords'] = $keywords;
                 $applied[] = 'focus keywords';
@@ -177,6 +186,7 @@ final class SearchOpportunityOptimization
             'plan_id' => sanitize_text_field((string)($plan['plan_id'] ?? '')),
             'summary' => sanitize_textarea_field((string)($plan['summary'] ?? '')),
             'intent' => sanitize_key((string)($plan['intent']['primary'] ?? 'informational')),
+            'suggestion_engine' => ($plan['suggestion_engine'] ?? '') === 'ai' ? 'ai' : 'rules',
             'content_sections' => array_values(array_map(static fn(array $section): array => array(
                 'heading' => sanitize_text_field((string)($section['heading'] ?? '')),
                 'purpose' => sanitize_textarea_field((string)($section['purpose'] ?? '')),
@@ -290,7 +300,7 @@ final class SearchOpportunityOptimization
     {
         $changes = is_array($plan['changes'] ?? null) ? $plan['changes'] : array();
         foreach (array('seo_title', 'meta_description', 'keywords') as $field) {
-            if (!is_array($changes[$field] ?? null) || trim((string)($changes[$field]['suggested'] ?? '')) === '') {
+            if (!is_array($changes[$field] ?? null)) {
                 return new WP_Error('search_plan_invalid', 'The optimization service returned an incomplete plan.');
             }
         }
@@ -298,12 +308,29 @@ final class SearchOpportunityOptimization
             $plan['changes'][$field]['current'] = sanitize_textarea_field((string)($changes[$field]['current'] ?? ''));
             $plan['changes'][$field]['suggested'] = sanitize_textarea_field((string)($changes[$field]['suggested'] ?? ''));
             $plan['changes'][$field]['reason'] = sanitize_textarea_field((string)($changes[$field]['reason'] ?? ''));
+            $plan['changes'][$field]['alternatives'] = array_slice(array_values(array_unique(array_filter(array_map('sanitize_textarea_field', (array)($changes[$field]['alternatives'] ?? array()))))), 0, 2);
             $plan['changes'][$field]['changed'] = $this->changeIsDifferent($plan['changes'][$field], $field === 'keywords');
         }
         $plan['query'] = sanitize_text_field((string)($plan['query'] ?? ''));
         $plan['url'] = esc_url_raw((string)($plan['url'] ?? ''));
         $plan['summary'] = sanitize_textarea_field((string)($plan['summary'] ?? ''));
         return $plan;
+    }
+
+    private function selectedApprovedValue(array $change, string $requested): string
+    {
+        $approved = array_merge(array((string)($change['suggested'] ?? '')), (array)($change['alternatives'] ?? array()));
+        $requested = trim(sanitize_textarea_field($requested));
+        if ($requested === '') {
+            return trim(sanitize_textarea_field((string)($change['suggested'] ?? '')));
+        }
+        foreach ($approved as $candidate) {
+            $candidate = trim(sanitize_textarea_field((string)$candidate));
+            if ($candidate !== '' && hash_equals($candidate, $requested)) {
+                return $candidate;
+            }
+        }
+        return '';
     }
 
     private function contentHash(\WP_Post $post, array $meta): string

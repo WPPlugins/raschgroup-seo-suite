@@ -4,7 +4,7 @@
 /**
  * Plugin Name: Raschgroup SEO Suite
  * Plugin URI: https://raschgroup.com/rso/
- * Version: 1.4.4
+ * Version: 1.4.6
  * Requires at least: 6.2
  * Requires PHP: 8.2
  * License: GPL-2.0-or-later
@@ -23,7 +23,7 @@ use Raschgroup\SeoSuite\Init;
 defined('ABSPATH') || exit;
 
 
-defined('RSOSESU_PLUGIN_VERSION') || define('RSOSESU_PLUGIN_VERSION', 2026120901);
+defined('RSOSESU_PLUGIN_VERSION') || define('RSOSESU_PLUGIN_VERSION', 2026122501);
 defined('RSOSESU_BASE') || define('RSOSESU_BASE', plugin_basename(__FILE__));
 defined('RSOSESU_PLUGIN_DIR') || define('RSOSESU_PLUGIN_DIR', plugin_dir_path(__FILE__));
 defined('RSOSESU_PLUGIN_URL') || define('RSOSESU_PLUGIN_URL', plugin_dir_url(__FILE__));
